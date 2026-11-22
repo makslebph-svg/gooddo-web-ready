@@ -1,10 +1,10 @@
 window.GOODDO_ROUTE_MEDIA = {
-  "version": 31,
+  "version": 48,
   "fps": 24,
   "duration": 53.458333333333336,
   "frames": 1283,
-  "desktop": "assets/route-v27/museum-route-desktop-dive-v31.mp4",
-  "mobile": "assets/route-v27/museum-route-mobile-dive-v31.mp4",
+  "desktop": "assets/route-v27/museum-route-desktop-team-v48.mp4",
+  "mobile": "assets/route-v27/museum-route-mobile-team-v48.mp4",
   "showreelTime": 8.291666666666668,
   "clips": [
     {
@@ -89,62 +89,62 @@ window.GOODDO_ROUTE_MEDIA = {
     {
       "number": 7,
       "name": "clients-to-ramil",
-      "filename": "1.mov",
+      "filename": "1CC.mov",
       "sourceWidth": 1924,
       "sourceHeight": 1076,
       "frames": 97,
       "start": 31.25,
       "end": 35.291666666666664,
       "hold": 35.25,
-      "sha256": "499eb7a04387e9d9e33264bdb5e40d0b79aa8f5cfb8a7de4c434f8857fbc933f"
+      "sha256": "451883ba59c5039374542c254ed1f406139e7bdc96e541b9ea7a2e2699d36e16"
     },
     {
       "number": 8,
       "name": "ramil-to-sergey",
-      "filename": "2.mov",
+      "filename": "2CC.mov",
       "sourceWidth": 1924,
       "sourceHeight": 1076,
       "frames": 97,
       "start": 35.291666666666664,
       "end": 39.333333333333336,
       "hold": 39.291666666666664,
-      "sha256": "0c20fc1f941786fc9f846e934606a8f5fe75fca2f0aef655765b74cea274303a"
+      "sha256": "9c69c3870a64f280fcf8333bd47b2e624366acdcc8d83e38e5793c271a8b582b"
     },
     {
       "number": 9,
       "name": "sergey-to-valeria",
-      "filename": "3.mov",
-      "sourceWidth": 1920,
-      "sourceHeight": 1080,
+      "filename": "3cc.mov",
+      "sourceWidth": 1924,
+      "sourceHeight": 1076,
       "frames": 97,
       "start": 39.333333333333336,
       "end": 43.375,
       "hold": 43.333333333333336,
-      "sha256": "3b1284b638722eb0b1c5452ac6a5987b013904a136b2baaf641b644a5ecd1ca2"
+      "sha256": "c58e9ff08210fdd928aaeb1842e87993659505afd016420bc8cdcd6d6a1dfea4"
     },
     {
       "number": 10,
       "name": "valeria-to-maksim",
-      "filename": "4.mov",
-      "sourceWidth": 1916,
-      "sourceHeight": 1080,
+      "filename": "4cc.mov",
+      "sourceWidth": 1924,
+      "sourceHeight": 1076,
       "frames": 97,
       "start": 43.375,
       "end": 47.416666666666664,
       "hold": 47.375,
-      "sha256": "ddb39e0b952fe4d9940bdb7c12a2b290817805c1800fc6c64e48611ef4d17e4e"
+      "sha256": "524716b99f2026d7533cb6c19e5d07a81ef06673dca0eeb4e5940a39dfa90fde"
     },
     {
       "number": 11,
       "name": "maksim-to-atrium",
-      "filename": "5.mov",
-      "sourceWidth": 1920,
-      "sourceHeight": 1080,
+      "filename": "5CC.mov",
+      "sourceWidth": 1924,
+      "sourceHeight": 1076,
       "frames": 145,
       "start": 47.416666666666664,
       "end": 53.458333333333336,
       "hold": 53.416666666666664,
-      "sha256": "c58ef69b3a196945b5cb1c3d0bb12e287f988bdcd4dec67cc900b1cccaa36006"
+      "sha256": "80b888815fc15ede939e6fb8e514effd83fc55d641cc2da834125dbe2e9d3e37"
     }
   ]
 };
