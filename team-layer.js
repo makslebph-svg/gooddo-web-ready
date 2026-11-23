@@ -34,6 +34,20 @@
       bottom: 'auto'
     });
   }
+  const clips = window.GOODDO_VIDEO_CLIPS;
+  const cropStops = [
+    {time:clips[5].hold, crop:50},
+    ...config.people,
+    {time:clips.at(-1).hold, crop:50}
+  ];
+  window.teamObjectPosition = time => {
+    if (innerWidth > 760 || time <= cropStops[0].time) return '50% 50%';
+    const nextIndex = cropStops.findIndex(stop => stop.time >= time);
+    if (nextIndex < 1) return '50% 50%';
+    const previous = cropStops[nextIndex - 1], next = cropStops[nextIndex];
+    const fraction = (time - previous.time) / (next.time - previous.time);
+    return (previous.crop + (next.crop - previous.crop) * fraction) + '% 50%';
+  };
   window.updateTeamRoute=(segment,p)=>{
     const active=segment.kind.startsWith('team-');
     // Fade the grade only as the camera enters or leaves the team room.
@@ -43,12 +57,7 @@
       : segment.kind === 'team-exit' ? gradeOut : Number(active);
     journey.style.setProperty('--team-grade', grade.toFixed(3));
     const index=segment.teamIndex||0;
-    let crop=50;
-    if(segment.kind==='team-entry')crop=50+(config.people[0].crop-50)*p;
-    else if(segment.kind==='team-travel')crop=config.people[index].crop+(config.people[index+1].crop-config.people[index].crop)*p;
-    else if(segment.kind==='team-hold')crop=config.people[index].crop;
-    else if(segment.kind==='team-exit')crop=config.people.at(-1).crop+(50-config.people.at(-1).crop)*p;
-    media.style.objectPosition=innerWidth<=760?crop+'% 50%':'50% 50%';
+    media.style.objectPosition=window.teamObjectPosition(segment.start+(segment.end-segment.start)*p);
     room.style.opacity=active?'1':'0';room.style.visibility=active?'visible':'hidden';
     room.inert=!active;room.setAttribute('aria-hidden',String(!active));
     const hold=segment.kind==='team-hold';

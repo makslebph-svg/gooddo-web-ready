@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 const root=path.dirname(fileURLToPath(import.meta.url));
-const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript','.webp':'image/webp','.jpg':'image/jpeg','.css':'text/css','.png':'image/png','.mp4':'video/mp4','.webm':'video/webm','.ttf':'font/ttf','.json':'application/json'};
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript','.webp':'image/webp','.jpg':'image/jpeg','.css':'text/css','.png':'image/png','.mp4':'video/mp4','.webm':'video/webm','.ttf':'font/ttf','.woff2':'font/woff2','.json':'application/json'};
 http.createServer((req,res)=>{
  let pathname;try{pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname)}catch{res.writeHead(400).end();return}
  const file=path.resolve(root,'.'+(pathname==='/'?'/review.html':pathname));

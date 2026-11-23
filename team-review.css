@@ -27,7 +27,7 @@
 
 #team-room .team-caption p {
   font-size: clamp(15px, 1.2vw, 20px);
-  font-weight: 500;
+  font-weight: 400;
   color: inherit;
   line-height: 1.35;
 }

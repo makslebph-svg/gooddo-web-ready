@@ -144,6 +144,14 @@ function menuVideoTime(sourceTime){
   const fraction=(sourceTime-sourceTimes[low])/(sourceTimes[high]-sourceTimes[low]);
   return (low+fraction)/fps;
 }
+function menuSourceTime(interval,fraction){
+  const {sourceTimes,fps}=menuFlightData;
+  const trackTime=interval.start+(interval.end-interval.start)*fraction;
+  const forwardFrame=interval.direction==='reverse'?sourceTimes.length-1-trackTime*fps:trackTime*fps;
+  const index=Math.max(0,Math.min(sourceTimes.length-1,forwardFrame));
+  const first=Math.floor(index),second=Math.min(first+1,sourceTimes.length-1);
+  return sourceTimes[first]+(sourceTimes[second]-sourceTimes[first])*(index-first);
+}
 function menuInterval(origin,destination){
   if(!menuFlightData)return null;
   const reverse=origin>destination;
@@ -184,7 +192,8 @@ function flyTo(position,options={}){
   const from=scrollY,to=routeTop(position),distance=Math.abs(to-from);
   if(reducedMotion.matches||distance<2){scrollTo({top:to,behavior:'instant'});options.onComplete?.();return;}
   const current=routePosition();
-  const interval=options.directMenu?menuInterval(targetTime,options.destinationTime):null;
+  const originTime=targetTime;
+  const interval=options.directMenu?menuInterval(originTime,options.destinationTime):null;
   if(interval&&interval.duration<35){
     scrollTo({top:to,behavior:'instant'});
     options.onComplete?.();
@@ -245,7 +254,11 @@ function flyTo(position,options={}){
       }
       if(now-started>=2820)p=1;
     }
-    const progress=menuPlayback?p:p*p*(3-2*p);
+    const sourceTime=interval?menuSourceTime(interval,p):null;
+    if(menuPlayback){
+      menuPlayback.video.style.objectPosition=window.teamObjectPosition(sourceTime);
+    }
+    const progress=interval?clamp((sourceTime-originTime)/(options.destinationTime-originTime)):p*p*(3-2*p);
     const currentPosition=p<1?positionAt(progress):position;
     if(menuPlayback&&p<1){
       // The native video runs independently of browser scrolling and scene layout.

@@ -12,7 +12,7 @@
 
 #hero-copy h1 {
   max-width: none;
-  font-size: clamp(32px, 5.8vw, 96px);
+  font-size: clamp(64px, 8.6vw, 148px);
   text-transform: uppercase;
 }
 
@@ -38,7 +38,7 @@
       width: max-content;
       max-width: 100%;
       grid-template-columns: max-content minmax(0, 1fr);
-      column-gap: clamp(14px, 1.8vw, 30px);
+      column-gap: clamp(14px, 1.6vw, 28px);
     }
 
     #hero-copy h1 {
@@ -60,6 +60,7 @@
 
     #hero-copy .hero-title-layout > p {
       grid-area: 2 / 2;
+	  translate: -4px -8px;
       container-type: inline-size;
       align-self: last baseline;
       max-width: none;
@@ -68,8 +69,8 @@
 
     #hero-copy .hero-title-layout > p span {
       display: block;
-      font-size: min(8.85cqi, 25px);
-      line-height: 1.18;
+      font-size: min(7.65cqi, 24px);
+      line-height: 1.4;
       /* Align the descenders with the bottom of the uppercase title. */
       translate: 0 -.19em;
       white-space: nowrap;
@@ -94,7 +95,7 @@
 
 @media (max-width: 760px), (max-height: 500px) {
   #hero-copy h1 {
-    font-size: clamp(26px, 7.8vw, 48px);
+    font-size: clamp(28px, 9vw, 50px);
     overflow-wrap: anywhere;
     text-wrap: initial;
   }
@@ -229,7 +230,7 @@
   margin: 0;
   text-transform: uppercase;
   color: #fff8eb;
-  font: 500 clamp(28px, 4vw, 52px)/1.1 Oswald, sans-serif;
+  font: 700 clamp(28px, 4vw, 52px)/1.1 var(--font-display);
   text-align: center;
   text-shadow: 0 2px 14px #20160caa;
 }
