@@ -50,12 +50,6 @@
   };
   window.updateTeamRoute=(segment,p)=>{
     const active=segment.kind.startsWith('team-');
-    // Fade the grade only as the camera enters or leaves the team room.
-    const gradeIn = clamp((p - .38) / .25);
-    const gradeOut = 1 - clamp((p - .31) / .17);
-    const grade = segment.kind === 'team-entry' ? gradeIn
-      : segment.kind === 'team-exit' ? gradeOut : Number(active);
-    journey.style.setProperty('--team-grade', grade.toFixed(3));
     const index=segment.teamIndex||0;
     media.style.objectPosition=window.teamObjectPosition(segment.start+(segment.end-segment.start)*p);
     room.style.opacity=active?'1':'0';room.style.visibility=active?'visible':'hidden';

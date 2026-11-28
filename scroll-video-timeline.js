@@ -1,10 +1,10 @@
 window.GOODDO_ROUTE_MEDIA = {
-  "version": 48,
+  "version": 51,
   "fps": 24,
   "duration": 53.458333333333336,
   "frames": 1283,
-  "desktop": "assets/route-v27/museum-route-desktop-team-v48.mp4",
-  "mobile": "assets/route-v27/museum-route-mobile-team-v48.mp4",
+  "desktop": "assets/route-v27/museum-route-desktop-team-v51.mp4",
+  "mobile": "assets/route-v27/museum-route-mobile-team-v51.mp4",
   "showreelTime": 8.291666666666668,
   "clips": [
     {
@@ -89,50 +89,50 @@ window.GOODDO_ROUTE_MEDIA = {
     {
       "number": 7,
       "name": "clients-to-ramil",
-      "filename": "1CC.mov",
+      "filename": "kling_20261127_VIDEO_One_contin_3049_0.mp4",
       "sourceWidth": 1924,
       "sourceHeight": 1076,
       "frames": 97,
       "start": 31.25,
       "end": 35.291666666666664,
       "hold": 35.25,
-      "sha256": "451883ba59c5039374542c254ed1f406139e7bdc96e541b9ea7a2e2699d36e16"
+      "sha256": "0f07437512c1ef7438be8f6ff5c214f5e54c83454f7ca915b785fa0ea9be0fff"
     },
     {
       "number": 8,
       "name": "ramil-to-sergey",
-      "filename": "2CC.mov",
-      "sourceWidth": 1924,
-      "sourceHeight": 1076,
+      "filename": "kling_20261127_VIDEO_One_contin_3052_0.mp4",
+      "sourceWidth": 1920,
+      "sourceHeight": 1080,
       "frames": 97,
       "start": 35.291666666666664,
       "end": 39.333333333333336,
       "hold": 39.291666666666664,
-      "sha256": "9c69c3870a64f280fcf8333bd47b2e624366acdcc8d83e38e5793c271a8b582b"
+      "sha256": "772b94fbb81f7bd1ae4a06e51d267daf1594d36645935b2dccee4040bde91a3e"
     },
     {
       "number": 9,
       "name": "sergey-to-valeria",
-      "filename": "3cc.mov",
-      "sourceWidth": 1924,
-      "sourceHeight": 1076,
+      "filename": "kling_20261127_VIDEO_One_contin_3042_0.mp4",
+      "sourceWidth": 1920,
+      "sourceHeight": 1080,
       "frames": 97,
       "start": 39.333333333333336,
       "end": 43.375,
       "hold": 43.333333333333336,
-      "sha256": "c58e9ff08210fdd928aaeb1842e87993659505afd016420bc8cdcd6d6a1dfea4"
+      "sha256": "baf9fb54bc985e996f6b167e468850e5cdc52c5a5b20f1d2ffec491059fb6dc7"
     },
     {
       "number": 10,
       "name": "valeria-to-maksim",
-      "filename": "4cc.mov",
-      "sourceWidth": 1924,
-      "sourceHeight": 1076,
+      "filename": "kling_20261127_VIDEO_One_contin_3077_0.mp4",
+      "sourceWidth": 1916,
+      "sourceHeight": 1080,
       "frames": 97,
       "start": 43.375,
       "end": 47.416666666666664,
       "hold": 47.375,
-      "sha256": "524716b99f2026d7533cb6c19e5d07a81ef06673dca0eeb4e5940a39dfa90fde"
+      "sha256": "3159a8de806089b72518a31bd118e7b9a89186a5eb8c1ef79b9342cad156e51e"
     },
     {
       "number": 11,

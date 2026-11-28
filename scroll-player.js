@@ -80,6 +80,8 @@ film.muted=true;
 film.load();
 const menuFlightData=window.GOODDO_MENU_FLIGHT;
 const menuFlightTracks={};
+const menuFlightBlur = document.querySelector('#menu-flight-blur feGaussianBlur');
+const useLightweightMenuBlur = matchMedia('(max-width:760px)');
 if(!reducedMotion.matches){
   prepareMenuFlightTracks();
 }
@@ -111,10 +113,36 @@ const routePosition=()=>clamp((scrollY-journey.offsetTop)/routeScrollableHeight(
 let flight=0,flightTarget=-1,lastFlightEnd=-Infinity;
 let directMenuFlight=false;
 let menuPlayback=null;
+function updateMenuFlightBlur(playback, progress, sourceTime) {
+  const {video, start, end} = playback;
+  // Fade over the first and last 140 ms, with shorter ramps on short jumps.
+  const edge = Math.min(.3, .14 / (end - start));
+  const ramp = clamp(Math.min(progress, 1 - progress) / edge);
+  if (!ramp || reducedMotion.matches || !menuFlightBlur) {
+    video.style.removeProperty('filter');
+    return;
+  }
+
+  const strength = ramp * ramp * (3 - 2 * ramp);
+  if (useLightweightMenuBlur.matches) {
+    video.style.filter = 'blur(' + (strength * 1.8).toFixed(1) + 'px)';
+    return;
+  }
+  // Use a vertical streak near the descent and final ascent.
+  const vertical = Math.max(clamp((4.5 - sourceTime) / 1.5), clamp((sourceTime - (atriumFrame - 2.5)) / 1.5));
+  const x = (strength * (3.2 - 2.1 * vertical)).toFixed(1);
+  const y = (strength * (1.1 + 2.1 * vertical)).toFixed(1);
+  const deviation = x + ' ' + y;
+  if (menuFlightBlur.getAttribute('stdDeviation') !== deviation) {
+    menuFlightBlur.setAttribute('stdDeviation', deviation);
+  }
+  video.style.filter = 'url(#menu-flight-blur)';
+}
 function clearMenuPlayback(){
   if(!menuPlayback)return;
   menuPlayback.video.pause();
   menuPlayback.video.classList.remove('is-visible');
+  menuPlayback.video.style.removeProperty('filter');
   menuPlayback=null;
 }
 function stopFlight(){
@@ -257,6 +285,7 @@ function flyTo(position,options={}){
     const sourceTime=interval?menuSourceTime(interval,p):null;
     if(menuPlayback){
       menuPlayback.video.style.objectPosition=window.teamObjectPosition(sourceTime);
+      if (menuPlayback.visible) updateMenuFlightBlur(menuPlayback, p, sourceTime);
     }
     const progress=interval?clamp((sourceTime-originTime)/(options.destinationTime-originTime)):p*p*(3-2*p);
     const currentPosition=p<1?positionAt(progress):position;

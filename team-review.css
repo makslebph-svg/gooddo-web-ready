@@ -1,9 +1,3 @@
-/* Ease the team room toward the warm oak tones of the first gallery. */
-#journey[data-segment^="team-"] #scroll-film {
-  filter: hue-rotate(calc(11deg * var(--team-grade, 0)))
-    saturate(calc(1 - .36 * var(--team-grade, 0)));
-}
-
 #team-room .team-caption,
 #team-room .team-caption[data-person="ramil"] {
   padding: 0;
