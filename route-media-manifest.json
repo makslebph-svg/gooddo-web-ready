@@ -1,10 +1,10 @@
 {
-  "version": 51,
+  "version": 54,
   "fps": 24,
   "duration": 53.458333333333336,
   "frames": 1283,
-  "desktop": "assets/route-v27/museum-route-desktop-team-v51.mp4",
-  "mobile": "assets/route-v27/museum-route-mobile-team-v51.mp4",
+  "desktop": "assets/route-v27/museum-route-desktop-team-v54.mp4",
+  "mobile": "assets/route-v27/museum-route-mobile-team-v54.mp4",
   "showreelTime": 8.291666666666668,
   "clips": [
     {
@@ -137,14 +137,19 @@
     {
       "number": 11,
       "name": "maksim-to-atrium",
-      "filename": "5CC.mov",
-      "sourceWidth": 1924,
-      "sourceHeight": 1076,
+      "filename": "kling_20261127_VIDEO_One_contin_4272_0.mp4",
+      "sourceWidth": 1920,
+      "sourceHeight": 1080,
       "frames": 145,
       "start": 47.416666666666664,
       "end": 53.458333333333336,
       "hold": 53.416666666666664,
-      "sha256": "80b888815fc15ede939e6fb8e514effd83fc55d641cc2da834125dbe2e9d3e37"
+      "sha256": "11ec2945fad75b8a6091e02cd0edc41f4a6bfff21434a9861abb2b8e662fa0cd",
+      "grade": {
+        "startFrame": 1138,
+        "endFrameExclusive": 1192,
+        "description": "Selective warm chroma correction at take-off"
+      }
     }
   ]
 }
