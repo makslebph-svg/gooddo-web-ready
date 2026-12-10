@@ -1,10 +1,10 @@
 window.GOODDO_ROUTE_MEDIA = {
-  "version": 54,
+  "version": 55,
   "fps": 24,
   "duration": 53.458333333333336,
   "frames": 1283,
-  "desktop": "assets/route-v27/museum-route-desktop-team-v54.mp4",
-  "mobile": "assets/route-v27/museum-route-mobile-team-v54.mp4",
+  "desktop": "assets/route-v27/museum-route-desktop-team-v55.mp4",
+  "mobile": "assets/route-v27/museum-route-mobile-team-v55.mp4",
   "showreelTime": 8.291666666666668,
   "clips": [
     {
@@ -89,67 +89,62 @@ window.GOODDO_ROUTE_MEDIA = {
     {
       "number": 7,
       "name": "clients-to-ramil",
-      "filename": "kling_20261127_VIDEO_One_contin_3049_0.mp4",
+      "filename": "1.mp4",
       "sourceWidth": 1924,
       "sourceHeight": 1076,
       "frames": 97,
       "start": 31.25,
       "end": 35.291666666666664,
       "hold": 35.25,
-      "sha256": "0f07437512c1ef7438be8f6ff5c214f5e54c83454f7ca915b785fa0ea9be0fff"
+      "sha256": "436d6f8b1a0daff32f9121a107f395f7659cf1d0cd4d0127f6a9c14b96dc4847"
     },
     {
       "number": 8,
       "name": "ramil-to-sergey",
-      "filename": "kling_20261127_VIDEO_One_contin_3052_0.mp4",
+      "filename": "2.mp4",
       "sourceWidth": 1920,
       "sourceHeight": 1080,
       "frames": 97,
       "start": 35.291666666666664,
       "end": 39.333333333333336,
       "hold": 39.291666666666664,
-      "sha256": "772b94fbb81f7bd1ae4a06e51d267daf1594d36645935b2dccee4040bde91a3e"
+      "sha256": "afae9034e1428d2bf91eb8d3181460cb62bea918651c91b5146c5b134aab897f"
     },
     {
       "number": 9,
       "name": "sergey-to-valeria",
-      "filename": "kling_20261127_VIDEO_One_contin_3042_0.mp4",
+      "filename": "3.mp4",
       "sourceWidth": 1920,
       "sourceHeight": 1080,
       "frames": 97,
       "start": 39.333333333333336,
       "end": 43.375,
       "hold": 43.333333333333336,
-      "sha256": "baf9fb54bc985e996f6b167e468850e5cdc52c5a5b20f1d2ffec491059fb6dc7"
+      "sha256": "d8fd1f2f41889b35ee4713abf8948b7163e1a2d0336251a0b98a60cbdc2dd3ea"
     },
     {
       "number": 10,
       "name": "valeria-to-maksim",
-      "filename": "kling_20261127_VIDEO_One_contin_3077_0.mp4",
-      "sourceWidth": 1916,
+      "filename": "4.mp4",
+      "sourceWidth": 1920,
       "sourceHeight": 1080,
       "frames": 97,
       "start": 43.375,
       "end": 47.416666666666664,
       "hold": 47.375,
-      "sha256": "3159a8de806089b72518a31bd118e7b9a89186a5eb8c1ef79b9342cad156e51e"
+      "sha256": "07f97a414127cadc82b7ab1baae2b95100f5971e7aa22f3d54539c2010c880e2"
     },
     {
       "number": 11,
       "name": "maksim-to-atrium",
-      "filename": "kling_20261127_VIDEO_One_contin_4272_0.mp4",
+      "filename": "5.mp4",
       "sourceWidth": 1920,
       "sourceHeight": 1080,
       "frames": 145,
       "start": 47.416666666666664,
       "end": 53.458333333333336,
       "hold": 53.416666666666664,
-      "sha256": "11ec2945fad75b8a6091e02cd0edc41f4a6bfff21434a9861abb2b8e662fa0cd",
-      "grade": {
-        "startFrame": 1138,
-        "endFrameExclusive": 1192,
-        "description": "Selective warm chroma correction at take-off"
-      }
+      "sha256": "c4df4f0adc35ea53e6053918ce06b6f1202b7ce65f52c76cece7a9027c7b8ea6"
     }
   ]
 };

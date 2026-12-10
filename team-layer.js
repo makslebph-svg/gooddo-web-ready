@@ -62,7 +62,8 @@
       const opacity=visible?holdOpacity:0;
       caption.style.opacity=String(opacity);caption.style.visibility=opacity>0?'visible':'hidden';
       caption.setAttribute('aria-hidden',String(opacity<.5));
-      if(visible)placeCaption(caption,config.people[i]);
+      caption.classList.toggle("is-revealing",opacity>0);
+      if (visible) placeCaption(caption, config.people[i]);
     });
     room.dataset.person=segment.kind==='team-hold'?config.people[index].id:'';
     room.dataset.transition=segment.kind;
