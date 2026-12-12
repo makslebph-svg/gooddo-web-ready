@@ -13,3 +13,14 @@
     --cases-top-edge: calc(var(--route-hud-height, 64px) + 48px);
   }
 }
+
+@media (max-width: 760px), (max-width: 960px) and (max-height: 440px) {
+  #journey .route-hud .route-nav button {
+    min-height: 44px;
+  }
+
+  #journey .route-hud .route-nav {
+    mask-image: linear-gradient(to right, transparent, black var(--fade-left, 0px),
+      black calc(100% - var(--fade-right, 0px)), transparent);
+  }
+}

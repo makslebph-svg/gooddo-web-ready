@@ -11,6 +11,15 @@
   let activeHall = null;
   let pendingFocus = null;
 
+  const nav = hud.querySelector('.route-nav');
+  function updateEdges() {
+    nav.style.setProperty('--fade-left', nav.scrollLeft > 1 ? '12px' : '0px');
+    nav.style.setProperty('--fade-right', nav.scrollWidth - nav.scrollLeft - nav.clientWidth > 1 ? '12px' : '0px');
+  }
+  nav.addEventListener('scroll', updateEdges, {passive: true});
+  new ResizeObserver(updateEdges).observe(nav);
+  document.fonts.ready.then(updateEdges);
+
   function updateHudHeight() {
     journey.style.setProperty('--route-hud-height', `${hud.offsetHeight}px`);
   }

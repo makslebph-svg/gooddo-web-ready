@@ -32,10 +32,15 @@
     progress.style.transform = `scaleX(${(centered + 1) / works.length})`;
   }
 
+  function selectCard(index) {
+    centered = index;
+    showCarousel();
+    history.replaceState({card: works[index].id}, '', '#cases/' + activeHall.id);
+  }
+
   function rotate(direction, focus = false) {
     if (dialog.open || deck.inert) return;
-    centered = (centered + direction + works.length) % works.length;
-    showCarousel();
+    selectCard((centered + direction + works.length) % works.length);
     if (focus) cards.children[centered].focus({preventScroll:true});
     status.textContent = 'Выбран проект ' + works[centered].name;
   }
@@ -74,7 +79,7 @@
     button.append(image, caption);
     button.onclick = event => {
       if (event.detail && performance.now() < suppressClickUntil) return;
-      if (i !== centered) { centered = i; showCarousel(); return; }
+      if (i !== centered) { selectCard(i); return; }
       openProject(i);
     };
     cards.append(button);
@@ -151,10 +156,17 @@
     return `translate(${x}px,${y}px) scale(${rect.width/destination.width},${rect.height/destination.height})`;
   }
 
-  function openProject(index) {
+  function projectHash() {
+    return '#cases/' + activeHall.id + '/' + works[selected].id;
+  }
+  function openProject(index, restoring = false) {
     if (deck.inert || closing || dialog.open) return;
     const from = cards.children[index].getBoundingClientRect();
     setProject(index);
+    if (!restoring) {
+      history.replaceState({card: works[selected].id}, '', '#cases/' + activeHall.id);
+      history.pushState({fromCarousel: true}, '', projectHash());
+    }
     dialog.classList.remove('closing');
     document.body.style.overflow = 'hidden';
     dialog.showModal();
@@ -181,18 +193,43 @@
       flight = media.animate([{transform:'none',opacity:1},{transform:flightTransform(cards.children[selected].getBoundingClientRect()),opacity:0}],{duration:380,easing:'cubic-bezier(.4,0,.7,1)',fill:'forwards'});
       await flight.finished.catch(() => {});
     }
-    dialog.close();
+    if (!closing) return;
+    if (history.state?.fromCarousel) history.back();
+    else {
+      history.replaceState({card: works[selected].id}, '', '#cases/' + activeHall.id);
+      dialog.close();
+    }
   }
 
+  window.restorePortfolio = (id, card) => {
+    const index = works.findIndex(work => work.id === id);
+    if (index >= 0) {
+      centered = index;
+      showCarousel();
+      if (dialog.open) setProject(index);
+      else openProject(index, true);
+      return;
+    }
+    if (dialog.open) {
+      closing = false;
+      dialog.close();
+    }
+    const saved = works.findIndex(work => work.id === card);
+    if (saved >= 0 && !deck.inert) {
+      centered = saved;
+      showCarousel();
+    }
+  };
   dialog.addEventListener('close', () => {
+    if (dialog.open) return;
     window.gooddoCasePlayer.stop();
     flight?.cancel();
     closing = false;
     dialog.classList.remove('closing');
     document.body.style.overflow = '';
-    centered = selected;
-    showCarousel();
-    cards.children[selected].focus({preventScroll:true});
+    if (deck.inert) return;
+    selectCard(selected % works.length);
+    cards.children[centered].focus({preventScroll:true});
     status.textContent = 'Вы вернулись к работам';
   });
   dialog.addEventListener('cancel', event => {event.preventDefault();closeProject();});
@@ -242,15 +279,18 @@
   function switchProject(direction) {
     if (closing) return;
     setProject(selected + direction);
+    history.replaceState(history.state, '', projectHash());
     dialog.scrollTop = 0;
     if (artworkFor(works[selected]).video) video.play().catch(() => {});
   }
   document.getElementById('prev').onclick = () => switchProject(-1);
   document.getElementById('next').onclick = () => switchProject(1);
+  const previousCards = new Map();
   window.setPortfolioHall = index => {
+    previousCards.set(activeHall.id, centered);
     activeHall = window.GOODDO_HALLS[index];
     works = window.GOODDO_CASES[activeHall.collection];
-    centered = 0;
+    centered = previousCards.get(activeHall.id) ?? 0;
     cards.setAttribute('aria-label', 'Карусель проектов — '+activeHall.title);
     renderCards();
   };

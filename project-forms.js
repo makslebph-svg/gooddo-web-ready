@@ -1,10 +1,8 @@
 (() => {
   const privacyUrl='privacy.html';
-  const service='77509557f418129d7ea93f406f9432b1';
-  const field=(name,type,label,required=false)=>`<div class="t-input-group" data-input-lid="${name}" data-field-type="${type==='email'?'em':type==='tel'?'ph':'nm'}" data-field-name="${name}"><div class="t-input-block"><label><span class="form-field-label">${label}</span><input class="t-input js-tilda-rule" name="${name}" type="${type}" placeholder="${label}" autocomplete="${type==='tel'?'tel':type==='email'?'email':'name'}" ${required?'required data-tilda-req="1"':''} ${type==='email'?'data-tilda-rule="email" maxlength="254" autocapitalize="none" spellcheck="false"':''} ${type==='tel'?'inputmode="tel" value="+7" pattern="[+]7[0-9]{10}"':''}></label><div class="t-input-error"></div></div></div>`;
+  const field=(name,type,label,required=false)=>`<div class="t-input-group" data-input-lid="${name}" data-field-type="${type==='email'?'em':type==='tel'?'ph':'nm'}" data-field-name="${name}"><div class="t-input-block"><label><span class="form-field-label">${label}</span><input class="t-input" name="${name}" type="${type}" placeholder="${label}" autocomplete="${type==='tel'?'tel':type==='email'?'email':'name'}" ${required?'required':''} ${type==='email'?'maxlength="254" autocapitalize="none" spellcheck="false"':''} ${type==='tel'?'inputmode="tel" value="+7" pattern="[+]7[0-9]{10}"':''}></label><div class="t-input-error"></div></div></div>`;
   const outboundArrow = '<svg class="action-icon" aria-hidden="true" focusable="false"><use href="#action-up-right"/></svg>';
-  function form(id,hasEmail){return `<div class="r t-rec t396 gooddo-form-record" id="rec${id}" data-record-type="396"><form id="form${id}" name="form${id}" class="gooddo-project-form t-form js-form-proccess" method="POST" action="https://forms.tildaapi.com/procces/" data-formactiontype="2" data-inputbox=".t-input-group" data-success-callback="gooddoProjectFormSuccess"><input type="hidden" name="formservices[]" class="js-formaction-services" value="${service}"><input type="hidden" name="tildaspec-elemid" value="1755788534053"><input type="hidden" name="Project" value=""><div class="js-successbox t-form__successbox" role="status" style="display:none">Спасибо за обращение — наш менеджер свяжется с вами в ближайшее время</div><div class="t-form__inputsbox"><div class="gooddo-form-fields">${field('name','text','Имя',true)}${hasEmail?field('email','email','Почта'):''}${field('Phone','tel','Телефон',true)}<div class="t-form__submit"><button type="submit" class="t-submit">${hasEmail?'Оставить заявку':'Перезвоните мне'} ${outboundArrow}</button></div></div><div class="t-input-group consent-group" data-input-lid="consent" data-field-type="cb"><div class="t-input-block"><label class="form-consent"><input type="checkbox" name="consent" value="yes" class="t-checkbox js-tilda-rule" required data-tilda-req="1"><span>Согласен на обработку персональных данных и ознакомился с <a href="${privacyUrl}" target="_blank" rel="noopener">политикой конфиденциальности</a></span></label><div class="t-input-error"></div></div></div><div class="t-form__errorbox-middle"><div class="js-errorbox-all t-form__errorbox-wrapper" style="display:none" role="alert"><ul class="t-form__errorbox-text"><li class="t-form__errorbox-item js-rule-error js-rule-error-all"></li><li class="t-form__errorbox-item js-rule-error js-rule-error-req">Заполните обязательные поля и подтвердите согласие</li><li class="t-form__errorbox-item js-rule-error js-rule-error-email">Проверьте адрес почты</li><li class="t-form__errorbox-item js-rule-error js-rule-error-phone">Проверьте номер телефона</li></ul></div></div><p class="form-local-status" role="status" aria-live="polite"></p></div></form></div>`}
-  const meta=document.createElement('div');meta.id='allrecords';meta.hidden=true;Object.entries({'data-tilda-project-id':'9187793','data-tilda-page-id':'74129459','data-tilda-formskey':'16b9d846f5ecf7f5ce102ea559187793','data-tilda-project-lang':'RU','data-tilda-root-zone':'com','data-tilda-project-country':'RU','data-tilda-cookie':'no'}).forEach(([k,v])=>meta.setAttribute(k,v));document.body.appendChild(meta);
+  function form(id,hasEmail){return `<div class="r t-rec t396 gooddo-form-record" id="rec${id}" data-record-type="396"><form id="form${id}" name="form${id}" class="gooddo-project-form t-form js-form-proccess" method="POST" action="api/leads"><input type="text" hidden autocomplete="off" name="website"><input type="hidden" name="Project" value=""><div class="js-successbox t-form__successbox" role="status" style="display:none">Спасибо за обращение — наш менеджер свяжется с вами в ближайшее время</div><div class="t-form__inputsbox"><div class="gooddo-form-fields">${field('name','text','Имя',true)}${hasEmail?field('email','email','Почта'):''}${field('Phone','tel','Телефон',true)}<div class="t-form__submit"><button type="submit" class="t-submit">${hasEmail?'Оставить заявку':'Перезвоните мне'} ${outboundArrow}</button></div></div><div class="t-input-group consent-group" data-input-lid="consent" data-field-type="cb"><div class="t-input-block"><label class="form-consent"><input type="checkbox" name="consent" value="yes" class="t-checkbox" required><span>Согласен на обработку персональных данных и ознакомился с <a href="${privacyUrl}" target="_blank" rel="noopener">политикой конфиденциальности</a></span></label><div class="t-input-error"></div></div></div><p class="form-local-status" role="status" aria-live="polite"></p></div></form></div>`}
   const final=document.querySelector('.final-content');
   if (final) {
     final.classList.add('final-project');
@@ -28,7 +26,7 @@
       </div>`;
   }
   const modal=document.createElement('dialog');modal.id='estimate-dialog';modal.className='estimate-dialog';modal.setAttribute('aria-labelledby','estimate-heading');modal.innerHTML=`<button type="button" class="estimate-close" aria-label="Закрыть форму">×</button><span class="eyebrow">GOODDO / РАССЧИТАТЬ ПРОЕКТ</span><h2 id="estimate-heading">Позвоним вам, уточним детали и рассчитаем стоимость проекта</h2>${form('1579755771',false)}`;document.body.appendChild(modal);
-  let lastTrigger=null,libraryReady=false;
+  let lastTrigger=null;
   window.openGooddoEstimate = (project = '', trigger) => {
     if (typeof stopFlight === 'function') stopFlight();
     lastTrigger = trigger || document.activeElement;
@@ -148,6 +146,10 @@
     const consent = form.querySelector('.consent-group');
     const submit = form.querySelector('.t-form__submit');
     consent.after(submit);
+    if (email) {
+      submit.insertAdjacentHTML('beforeend', '<a class="presentation-link" href="GoodDo_Presentation.pdf" download>Скачать презентацию</a><a class="contact-telegram" href="https://t.me/ramil_arifullov" target="_blank" rel="noopener">Telegram</a>');
+    }
+    form.elements.namedItem('name').maxLength = 100;
 
     const fields = [...form.querySelectorAll('.t-input, .t-checkbox')];
     const fieldErrors = new Map();
@@ -184,52 +186,40 @@
       setFormStatus(form, '');
     }, true);
 
-    const validateSubmission = event => {
+    const button = submit.querySelector('button');
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (button.disabled) return;
       normalizePhone();
       if (email) checkEmail(email);
-      const valid = form.reportValidity();
-      if (!valid || !libraryReady) {
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        if (valid) {
-          setFormStatus(form, 'Сервис заявок недоступен. Обновите страницу или позвоните по номеру +7 (925) 408-25-54', 'error');
+      if (!form.reportValidity()) return;
+      button.disabled = true;
+      setFormStatus(form, 'Отправляем заявку…');
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST',
+          headers: {'Content-Type':'application/json'},
+          body: JSON.stringify(Object.fromEntries(new FormData(form))),
+          signal: AbortSignal.timeout(15000)
+        });
+        if (response.status === 429) {
+          setFormStatus(form, 'Слишком много попыток. Повторите позже', 'error');
+          return;
         }
-        return;
+        if (!response.ok || !(await response.json()).ok) throw new Error('Submission failed');
+        setFormStatus(form, '');
+        form.querySelector('.t-form__inputsbox').hidden = true;
+        const success = form.querySelector('.js-successbox');
+        success.textContent = 'Заявка отправлена. Свяжемся с вами в ближайшее время';
+        success.style.display = 'block';
+        success.tabIndex = -1;
+        success.focus({preventScroll:true});
+      } catch {
+        setFormStatus(form, 'Не удалось подтвердить отправку. Повторите позже или позвоните +7 (925) 408-25-54', 'error');
+      } finally {
+        button.disabled = false;
       }
-      setFormStatus(form, '');
-    };
-    // Tilda handles button clicks on the record before the browser emits submit.
-    submit.addEventListener('click', validateSubmission, true);
-    form.addEventListener('submit', validateSubmission, true);
-
-    form.addEventListener('tildaform:aftererror', () => {
-      setFormStatus(form, 'Заявка не отправлена. Проверьте поля или повторите позже', 'error');
     });
   });
-
-  window.gooddoProjectFormSuccess = formNode => {
-    const form = formNode?.jquery ? formNode[0] : formNode;
-    if (!form?.matches?.('.gooddo-project-form')) return;
-    const success = form.querySelector('.js-successbox');
-    setFormStatus(form, '');
-    form.querySelector('.t-form__inputsbox').hidden = true;
-    success.textContent = 'Заявка отправлена. Свяжемся с вами в ближайшее время';
-    success.style.display = 'block';
-    success.tabIndex = -1;
-    success.focus({preventScroll:true});
-  };
-  function script(src){return new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.onload=resolve;s.onerror=reject;document.head.appendChild(s)})}
-  // The public configuration is copied from gooddo.ru. Official Tilda code preserves its receiver and CAPTCHA protocol.
-  script('https://static.tildacdn.com/js/tilda-scripts-3.0.min.js').then(()=>script('https://static.tildacdn.com/js/tilda-forms-1.0.min.js')).then(()=>{window.t_forms__initForms();
-    const showCaptcha=window.tildaForm.addTildaCaptcha;
-    window.tildaForm.addTildaCaptcha=(form,key)=>{
-      showCaptcha(form,key);
-      const box=document.getElementById('tildaformcaptchabox');
-      if(!box)return;
-      let layer=document.getElementById('gooddo-captcha-dialog');
-      if(!layer){layer=document.createElement('dialog');layer.id='gooddo-captcha-dialog';layer.setAttribute('aria-label','Подтверждение отправки заявки');document.body.appendChild(layer);layer.addEventListener('cancel',()=>{layer.querySelector('#tildaformcaptchabox')?.remove()})}
-      box.style.position='absolute';layer.appendChild(box);if(!layer.open)layer.showModal();
-      const observer=new MutationObserver(()=>{if(!layer.contains(box)){layer.close();observer.disconnect()}});observer.observe(layer,{childList:true});
-    };
-    libraryReady=true;document.documentElement.dataset.formsReady='true'}).catch(()=>{document.documentElement.dataset.formsReady='error'});
+  document.documentElement.dataset.formsReady = 'true';
 })();

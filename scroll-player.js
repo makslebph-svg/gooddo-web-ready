@@ -75,30 +75,41 @@ const chapterPositions=[0,titleSegment.offset+titleSegment.weight*.5,reelSegment
 let ready=false, targetTime=0, request=0, lastSeek=0, previousY=scrollY;
 let lastRoutePosition=0;
 film.poster='assets/route-v27/hero.webp';
-film.src=matchMedia('(max-width:760px)').matches?window.GOODDO_ROUTE_MEDIA.mobile:window.GOODDO_ROUTE_MEDIA.desktop;
+const connection = navigator.connection;
+const lightweightRoute = connection?.saveData || ['slow-2g','2g','3g'].includes(connection?.effectiveType);
+const routeMedia = window.GOODDO_ROUTE_MEDIA;
+const normalSource = matchMedia('(max-width:760px)').matches ? routeMedia.mobile : routeMedia.desktop;
+film.src = lightweightRoute ? 'assets/route-v27/route-lite-v56.mp4' : normalSource;
 film.muted=true;
 film.load();
 const menuFlightData=window.GOODDO_MENU_FLIGHT;
 const menuFlightTracks={};
 const menuFlightBlur = document.querySelector('#menu-flight-blur feGaussianBlur');
 const useLightweightMenuBlur = matchMedia('(max-width:760px)');
-if(!reducedMotion.matches){
-  prepareMenuFlightTracks();
+function prepareMenuTrack(direction) {
+  if (!menuFlightData || reducedMotion.matches || menuFlightTracks[direction]) return;
+  const video = document.createElement('video');
+  video.className = 'menu-flight-video';
+  video.muted = true;
+  video.playsInline = true;
+  video.preload = 'auto';
+  video.setAttribute('aria-hidden', 'true');
+  video.src = menuFlightData[direction];
+  film.after(video);
+  menuFlightTracks[direction] = video;
 }
-function prepareMenuFlightTracks(){
-  if(!menuFlightData||menuFlightTracks.forward)return;
-  for(const direction of ['forward','reverse']){
-    const video=document.createElement('video');
-    video.className='menu-flight-video';
-    video.muted=true;
-    video.playsInline=true;
-    video.preload='auto';
-    video.setAttribute('aria-hidden','true');
-    video.src=menuFlightData[direction];
-    film.after(video);
-    menuFlightTracks[direction]=video;
+// Preload only the direction the visitor is about to use.
+journey.addEventListener('pointerdown', event => {
+  const button = event.target.closest('[data-progress],button[data-hall],[data-route="clients"],#hero-showreel');
+  if (!button || (button.id === 'cases-nav-trigger' && !matchMedia('(max-width:760px)').matches)) return;
+  let target = chapterPositions[chapters.indexOf(button)];
+  if (button.hasAttribute('data-hall')) target = holds[Number(button.dataset.hall)].offset;
+  if (button === clientsNavButton) target = clientsHold.offset;
+  if (button.id === 'hero-showreel') target = reelSegment.offset;
+  if (Math.abs(target - lastRoutePosition) > 3) {
+    prepareMenuTrack(target > lastRoutePosition ? 'forward' : 'reverse');
   }
-}
+});
 function schedule(){if(!request)request=requestAnimationFrame(render);}
 function render(now){
   request=0;
@@ -191,7 +202,7 @@ function menuInterval(origin,destination){
 }
 function startMenuPlayback(interval,destinationTime){
   if(!interval)return;
-  prepareMenuFlightTracks();
+  prepareMenuTrack(interval.direction);
   const video=menuFlightTracks[interval.direction];
   if(video.error)return;
   const playback={video,start:interval.start,end:interval.end,destinationTime,visible:false,landingPrimed:false};
@@ -315,6 +326,7 @@ function goTo(position){
   const segment=segments.find(s=>position<s.offset+s.weight)||segments.at(-1);
   const progress=clamp((position-segment.offset)/segment.weight);
   const destinationTime=segment.start+(segment.end-segment.start)*progress;
+  recordSection(segment, true);
   flyTo(position,{directMenu:true,destinationTime});
 }
 function goToHall(index){
@@ -493,6 +505,7 @@ function syncScroll(){
   journey.dataset.progress=progress.toFixed(4);
   journey.dataset.targetTime=targetTime.toFixed(3);
   journey.dataset.segment=s.kind;
+  if (historyReady && !flight && !document.getElementById('project').open) recordSection(s, false);
   const chapter=finalVisible?5:s.kind.startsWith('team-')?4:position>=holds[0].offset?3:position>=approachSegment.offset?2:position>=titleSegment.offset?1:0;
   const activeButton = s.kind === 'clients' ? clientsNavButton : chapters[chapter];
   if (activeButton !== currentNavButton) {
@@ -536,15 +549,33 @@ document.querySelectorAll('[data-hall]').forEach(button=>button.addEventListener
   goToHall(Number(button.dataset.hall));
 }));
 document.querySelectorAll('[data-walk]').forEach(button=>button.addEventListener('click',()=>goTo(holds[Number(portfolio.dataset.hallIndex||0)].offset+holds[0].weight*.68)));
-syncScroll();
-function restoreRouteSection(){
-  const sections={home:0,studio:1,showreel:2,portfolio:3,team:4,contacts:5};
-  const key=location.hash.slice(1);
-  if(key==='clients'){stopFlight();scrollTo({top:routeTop(clientsHold.offset+clientsHold.weight*.5),behavior:'instant'});syncScroll();return}
-  if(key==='cases'){stopFlight();scrollTo({top:routeTop(chapterPositions[3]),behavior:'instant'});syncScroll();return}
-  if(Object.hasOwn(sections,key)){
-    stopFlight();scrollTo({top:routeTop(chapterPositions[sections[key]]),behavior:'instant'});syncScroll();
-  }
+let historyReady = false;
+history.scrollRestoration = 'manual';
+const routeNames = new Map([
+  [segments[0], 'home'], [titleSegment, 'studio'], [reelSegment, 'showreel'],
+  [clientsHold, 'clients'], [finale, 'contacts'],
+  ...holds.map((segment, index) => [segment, 'cases/' + window.GOODDO_HALLS[index].id]),
+  ...teamHolds.map((segment, index) => [segment, index ? 'team/' + teamConfig.people[index].id : 'team'])
+]);
+function recordSection(segment, push) {
+  const name = routeNames.get(segment);
+  if (!name || (location.hash.slice(1) || 'home') === name) return;
+  history[push ? 'pushState' : 'replaceState']({}, '', '#' + name);
 }
-film.addEventListener('loadeddata',restoreRouteSection);
-addEventListener('hashchange',restoreRouteSection);
+function restoreRouteSection() {
+  historyReady = false;
+  stopFlight();
+  let key = location.hash.slice(1) || 'home';
+  if (key === 'portfolio' || key === 'cases') key = routeNames.get(holds[0]);
+  const parts = key.split('/');
+  const projectId = parts[0] === 'cases' ? parts[2] : null;
+  const section = projectId ? parts.slice(0, 2).join('/') : key;
+  const segment = segments.find(item => routeNames.get(item) === section) || segments[0];
+  const position = stagePositions.find(stop => stop >= segment.offset && stop < segment.offset + segment.weight);
+  scrollTo({top: routeTop(position), behavior:'instant'});
+  syncScroll();
+  window.restorePortfolio(segment.kind === 'hall' ? projectId : null, history.state?.card);
+  historyReady = true;
+}
+restoreRouteSection();
+addEventListener('popstate', restoreRouteSection);
