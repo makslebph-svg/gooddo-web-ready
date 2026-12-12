@@ -130,6 +130,12 @@
     media.classList.remove('project-media-external');
     player.hidden = !artwork.video;
     poster.hidden = true;
+    player.classList.remove('has-played');
+    const cover = player.querySelector('.gd-reel-cover');
+    if (cover) {
+      cover.hidden = !artwork.poster;
+      if (artwork.poster) cover.src = artwork.poster;
+    }
     if (artwork.poster) {
       video.poster = artwork.poster;
       poster.src = artwork.poster;

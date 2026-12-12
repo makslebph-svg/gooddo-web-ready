@@ -2,7 +2,19 @@
   const config=window.GOODDO_TEAM;
   const room=document.getElementById('team-room');
   const media=document.getElementById('scroll-film');
-  const journey = document.getElementById('journey');
+  const stills = config.people.map(person => {
+    const image = new Image();
+    image.alt = '';
+    image.className = 'team-still';
+    image.decoding = 'async';
+    room.append(image);
+    return image;
+  });
+  function prepareStill(index) {
+    const image = stills[index];
+    if (!image || image.hasAttribute('src')) return;
+    image.src = 'assets/route-v27/' + config.people[index].id + '.webp';
+  }
   const clamp=p=>Math.max(0,Math.min(1,p));
   const captions=config.people.map(person=>{
     const article=document.createElement('article');
@@ -55,6 +67,18 @@
     room.style.opacity=active?'1':'0';room.style.visibility=active?'visible':'hidden';
     room.inert=!active;room.setAttribute('aria-hidden',String(!active));
     const hold=segment.kind==='team-hold';
+    if (segment.kind === 'clients' || segment.kind === 'team-entry') prepareStill(0);
+    if (segment.kind === 'team-exit' || segment.kind === 'final') prepareStill(stills.length - 1);
+    if (segment.kind === 'team-travel') {
+      prepareStill(index);
+      prepareStill(index + 1);
+    }
+    if (hold) prepareStill(index);
+    stills.forEach((image, i) => {
+      const show = hold && i === index;
+      if (show) image.style.objectPosition = media.style.objectPosition;
+      image.classList.toggle('is-current', show);
+    });
     const holdOpacity=hold?clamp(p/.16)*clamp((1-p)/.12):0;
     room.style.setProperty('--team-caption-opacity', String(holdOpacity));
     captions.forEach((caption,i)=>{

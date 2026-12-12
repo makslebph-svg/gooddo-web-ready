@@ -20,6 +20,10 @@
   }
   casePlayer.querySelector('.gd-seek').setAttribute('aria-label', 'Позиция видео');
   caseVideo.controls = false;
+  const cover = new Image();
+  cover.className = 'gd-reel-cover';
+  cover.alt = '';
+  caseVideo.after(cover);
 
   function fitCaseVideo() {
     if (!caseVideo.videoWidth || !caseVideo.videoHeight) return;
@@ -38,11 +42,23 @@
         ? parseFloat(style.getPropertyValue('--case-controls-reserve')) : 0;
       // Use the available size before reserving space for the toolbar.
       const frameHeight = Math.min(casePlayer.clientWidth / ratio, height + reserve);
-      casePlayer.classList.toggle('controls-below', frameHeight < 102 || frameHeight * ratio < 232);
+      casePlayer.classList.toggle('controls-below', frameHeight < 148 || frameHeight * ratio < 232);
     });
   }).observe(caseScreen);
 
   const showreel = mountPlayer(player, reel, 'reel', () => !scene.inert, status, 'Смотреть шоурил');
+  const dismiss = document.createElement('button');
+  dismiss.type = 'button';
+  dismiss.className = 'gd-dismiss';
+  dismiss.setAttribute('aria-label', 'Закрыть Showreel');
+  dismiss.textContent = '×';
+  dismiss.addEventListener('click', () => {
+    showreel.stop();
+    reel.currentTime = 0;
+    player.classList.remove('has-played', 'is-started', 'is-playing', 'is-buffering');
+    player.querySelector('.gd-bigplay').focus({ preventScroll: true });
+  });
+  reelScreen.append(dismiss);
   window.gooddoCasePlayer = mountPlayer(casePlayer, caseVideo,
     'case', () => caseDialog.open && !caseDialog.classList.contains('closing') && !casePlayer.hidden,
     caseStatus, 'Смотреть видео');
@@ -125,6 +141,7 @@
       els.fill.style.transform = `scaleX(${clamp01(p)})`;
       els.current.textContent = fmt(video.currentTime);
       els.total.textContent = fmt(d);
+      els.total.parentElement.hidden = !d;
       els.seek.setAttribute('aria-valuetext', `${fmt(video.currentTime)} из ${fmt(d)}`);
       const buffered = video.buffered.length && d ? video.buffered.end(video.buffered.length - 1) / d : 0;
       els.buffer.style.transform = `scaleX(${clamp01(buffered)})`;
@@ -145,16 +162,24 @@
     function setVolume(v) {
       v = clamp01(v); video.volume = v; video.muted = v === 0; if (v > 0) lastVolume = v; render();
     }
+    let revealOnly = false;
     function wake(event) {
+      // A tap anywhere on the idle video reveals its toolbar without pausing.
+      if (event?.type === 'pointerenter' || event?.type === 'pointerdown') {
+        if (event.pointerType === 'touch' && player.classList.contains('is-idle')) revealOnly = true;
+        if (event.pointerType !== 'touch') revealOnly = false;
+      }
       if (event?.pointerType) touchControls = event.pointerType === 'touch';
       player.classList.remove('is-idle'); clearTimeout(idleTimer);
-      if (!active() || (touchControls && video.paused)) return;
+      if (!active() || video.paused) return;
       idleTimer = setTimeout(() => {
         if (!player.querySelector(':focus-visible, input[type="range"]:active')) player.classList.add('is-idle');
       }, touchControls ? 2600 : 1000);
     }
+    player.addEventListener('pointercancel', () => { revealOnly = false; });
     els.play.onclick = toggle; els.toggle.onclick = toggle;
     els.surface.addEventListener('click', event => {
+      if (revealOnly) { revealOnly = false; return; }
       if (event.pointerType === 'touch') { toggle(); return; }
       clearTimeout(surfaceClickTimer);
       if (event.detail === 1) surfaceClickTimer = setTimeout(toggle, 280);
@@ -216,7 +241,13 @@
     });
     ['pointerenter','pointermove','pointerdown','pointerup','focusin','focusout'].forEach(ev => player.addEventListener(ev, wake));
     for (const ev of ['emptied','play','pause','ended','timeupdate','loadedmetadata','durationchange','progress','volumechange','seeked']) video.addEventListener(ev, render);
-    video.addEventListener('playing', () => player.classList.add('has-played'), { once: true });
+    for (const event of ['play','waiting']) video.addEventListener(event, () => {
+      player.classList.toggle('is-buffering', !video.paused && video.readyState < 3);
+    });
+    for (const event of ['pause','error','emptied','playing']) video.addEventListener(event, () => {
+      player.classList.remove('is-buffering');
+      if (event === 'playing') player.classList.add('has-played');
+    });
     video.addEventListener('play', wake);
     video.addEventListener('pause', wake);
     document.addEventListener('visibilitychange', () => { if (document.hidden && !inPip()) video.pause(); });

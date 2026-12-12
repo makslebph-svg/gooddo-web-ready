@@ -13,7 +13,7 @@
   scene.innerHTML=`<div class="clients-content" data-route-scroll>
     <header class="clients-heading"><span class="eyebrow">GOODDO / КЛИЕНТЫ</span><h2>Нам доверяют</h2></header>
     <div class="reviews-carousel clients-reading-zone" tabindex="0" role="region" aria-roledescription="карусель" aria-label="Отзывы клиентов — перетаскивайте карточки или используйте стрелки">
-    ${reviews.map((r,i)=>`<article class="client-review" data-review="${i}" aria-label="Отзыв ${i+1} из ${reviews.length}" tabindex="-1"><span class="review-quote" aria-hidden="true">“</span><div class="review-copy"><blockquote>${r.text}</blockquote></div><div class="review-author"><img src="assets/review-portraits/${portraits[i]}.webp" alt="${r.name}" decoding="async"><div><strong>${r.name}</strong><span>${r.role}</span></div></div></article>`).join('')}
+    ${reviews.map((r,i)=>`<article class="client-review" data-review="${i}" aria-label="Отзыв ${i+1} из ${reviews.length}" tabindex="-1"><div class="review-copy"><blockquote>${r.text}</blockquote></div><div class="review-author"><span class="review-quote" aria-hidden="true">”</span><img src="assets/review-portraits/${portraits[i]}.webp" alt="${r.name}" decoding="async"><div><strong>${r.name}</strong><span>${r.role}</span></div></div></article>`).join('')}
     </div>
     <div class="review-navigation clients-reading-zone"><button class="review-prev" aria-label="Предыдущий отзыв">‹</button><div class="review-progress" aria-hidden="true"><span></span></div><span class="review-counter" aria-live="polite">01 / 06</span><button class="review-next" aria-label="Следующий отзыв">›</button></div>
     <div class="client-logo-strip clients-reading-zone" data-route-scroll tabindex="0" aria-label="Наши клиенты">${logos.map(([name,file])=>`<div class="client-logo"><img src="assets/clients/${file.replace(/\.(svg|png)$/, '-light.png')}" alt="${name}" decoding="async"></div>`).join('')}</div>
@@ -31,7 +31,7 @@
     if (canScroll) event.stopPropagation();
   });
   const carousel=scene.querySelector('.reviews-carousel'),cards=[...scene.querySelectorAll('.client-review')];
-  let index=1,wheelAt=0,drag=null,suppressClickUntil=0;
+  let index=0,wheelAt=0,drag=null,suppressClickUntil=0;
   function select(next){index=(next+reviews.length)%reviews.length;cards.forEach((card,i)=>{let delta=(i-index+reviews.length)%reviews.length;if(delta>reviews.length/2)delta-=reviews.length;const visible=Math.abs(delta)<=1;card.dataset.position=delta===0?'current':delta===-1?'previous':delta===1?'next':'hidden';card.setAttribute('aria-hidden',String(!visible));card.inert=!visible;card.tabIndex=visible&&delta!==0?0:-1;});scene.querySelector('.review-counter').textContent=String(index+1).padStart(2,'0')+' / 06';scene.querySelector('.review-progress span').style.width=((index+1)/reviews.length*100)+'%';}
   select(index);
   scene.querySelector('.review-prev').addEventListener('click',()=>select(index-1));scene.querySelector('.review-next').addEventListener('click',()=>select(index+1));
@@ -43,7 +43,7 @@
   },{passive:false}));
   carousel.addEventListener('keydown',event=>{if(event.key==='ArrowRight'||event.key==='ArrowLeft'){event.preventDefault();event.stopPropagation();select(index+(event.key==='ArrowRight'?1:-1));}});
   carousel.addEventListener('pointerdown',event=>{if(event.button!==0||event.target.closest('button'))return;drag={x:event.clientX,y:event.clientY,id:event.pointerId};});
-  carousel.addEventListener('pointerup',event=>{if(!drag||event.pointerId!==drag.id)return;const dx=event.clientX-drag.x,dy=event.clientY-drag.y;drag=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.2){suppressClickUntil=performance.now()+400;select(index+(dx<0?1:-1));}});
+  carousel.addEventListener('pointerup',event=>{if(!drag||event.pointerId!==drag.id)return;const dx=event.clientX-drag.x,dy=event.clientY-drag.y;drag=null;if(Math.abs(dx)>30&&Math.abs(dx)>Math.abs(dy)*1.2){suppressClickUntil=performance.now()+400;select(index+(dx<0?1:-1));}});
   carousel.addEventListener('pointercancel',()=>drag=null);carousel.addEventListener('dragstart',event=>event.preventDefault());
   window.GooddoClients={render(opacity){const active=opacity>.01;scene.style.opacity=String(opacity);scene.style.visibility=active?'visible':'hidden';scene.style.pointerEvents=opacity>.95?'auto':'none';scene.inert=opacity<=.95;scene.setAttribute('aria-hidden',String(!active));}};
 })();

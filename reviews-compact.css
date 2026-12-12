@@ -17,11 +17,11 @@
 #clients-scene .client-review {
   gap: 9px;
   width: 52%;
-  min-height: clamp(220px, 37svh, 324px);
   height: auto;
   max-height: none;
   padding: clamp(15px, 1.5vw, 22px);
-  justify-content: space-between;
+  justify-content: flex-start;
+  min-height: 0;
 }
 
 #clients-scene .client-review[data-position="current"] {
@@ -33,7 +33,12 @@
 }
 
 #clients-scene .client-review .review-quote {
-  font-size: clamp(28px, 3.2vw, 42px);
+  position: absolute;
+  right: 0;
+  top: 13px;
+  font: 700 44px/.95 Georgia, serif;
+  color: #9c7734;
+  pointer-events: none;
   margin: 0;
 }
 
@@ -51,6 +56,9 @@
 }
 
 #clients-scene .client-review .review-author {
+  position: relative;
+  border-top: 1px solid rgb(55 47 33 / 16%);
+  padding: 12px 34px 0 0;
   gap: 9px;
   margin: 0;
 }
@@ -64,7 +72,7 @@
   gap: 2px;
 }
 
-#clients-scene .client-review .review-author span {
+#clients-scene .client-review .review-author > div > span {
   font-size: 12px;
 }
 
@@ -79,15 +87,14 @@
   }
 
   #clients-scene .client-review .review-copy blockquote {
-    font-size: 13px;
-    line-height: 1.32;
+    font-size: clamp(14px, 3.8vw, 16px);
+    line-height: 1.42;
   }
 
   #clients-scene .client-review[data-position="current"] {
     width: min(100%, 520px);
-    min-height: clamp(168px, 30svh, 225px);
-    gap: 8px;
-    padding: clamp(10px, 3vw, 16px);
+      gap: 14px;
+    padding: clamp(14px, 4.5vw, 21px);
   }
 }
 
@@ -97,8 +104,7 @@
   }
 
   #clients-scene .client-review {
-    min-height: clamp(143px, 33svh, 225px);
-    gap: 6px;
+      gap: 6px;
   }
 
   #clients-scene .client-review .review-copy blockquote {
@@ -146,9 +152,8 @@
   }
 
   #clients-scene .client-review[data-position="current"] {
-    min-height: 153px;
-    gap: 6px;
-    padding: 7px 8px;
+      gap: 6px;
+    padding: 12px 14px;
   }
 
   #clients-scene .review-navigation {
@@ -170,8 +175,8 @@
   }
 
   #clients-scene .client-review .review-copy blockquote {
-    font-size: 12px;
-    line-height: 1.19;
+    font-size: 13px;
+    line-height: 1.32;
   }
 
   #clients-scene .client-review .review-author img {
@@ -201,8 +206,7 @@
 
   #clients-scene .client-review[data-position="current"] {
     width: min(95%, 740px);
-    min-height: 115px;
-    padding: 9px 12px;
+      padding: 9px 12px;
   }
 
   #clients-scene .clients-heading .eyebrow,
@@ -259,5 +263,84 @@
 
   #clients-scene .client-logo-strip .client-logo {
     height: 32px;
+  }
+}
+
+#clients-scene .client-review[data-position="current"] {
+  background: linear-gradient(125deg, #fffdf3ef, #eeeae1e6);
+  color: #17242e;
+}
+
+#clients-scene .client-review:not([data-position="current"]) .review-author {
+  border-color: #ffffff42;
+}
+
+#clients-scene .client-review:not([data-position="current"]) .review-quote {
+  color: #fff9ea;
+}
+
+#clients-scene .review-navigation {
+  gap: 8px;
+  height: 44px;
+  margin: 3px auto 0;
+  border-radius: 24px;
+  background: rgb(17 23 31 / 48%);
+  backdrop-filter: blur(10px);
+  font-variant-numeric: tabular-nums;
+}
+
+#clients-scene .review-navigation button::before {
+  inset: 5px;
+}
+
+#clients-scene .review-navigation button {
+  touch-action: manipulation;
+}
+
+#clients-scene .review-counter {
+  font-size: 12px;
+  color: #fff;
+}
+
+@media (min-width: 761px) and (min-height: 651px) {
+  #clients-scene .client-review:is([data-position="previous"], [data-position="next"]) {
+    top: auto;
+    bottom: 0;
+    transform-origin: center bottom;
+    font-size: 14px;
+  }
+
+  #clients-scene .client-review[data-position="previous"] {
+    transform: translateX(-112%) rotateY(23deg) scale(.91);
+  }
+
+  #clients-scene .client-review[data-position="next"] {
+    transform: translateX(12%) rotateY(-23deg) scale(.91);
+  }
+
+  #clients-scene .client-review:not([data-position="current"]) .review-copy blockquote {
+    font-size: 14px;
+  }
+}
+
+@media (max-height: 710px) {
+  #clients-scene .client-review .review-author {
+    padding: 7px 0 0;
+  }
+}
+
+@media (max-height: 440px) and (orientation: landscape) {
+  #clients-scene .clients-content {
+    overflow-y: auto;
+    inset-block-start: calc(var(--route-hud-height, 74px) + 3px);
+  }
+
+  #clients-scene .client-review[data-position="current"] {
+    width: 100%;
+    padding: 7px 12px;
+  }
+
+  #clients-scene .client-review .review-author {
+    padding-top: 4px;
   }
 }

@@ -73,3 +73,27 @@
     transform: translateY(0);
   }
 }
+#team-room .team-still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+}
+#team-room .team-still.is-current {
+  opacity: 1;
+  transition: opacity 140ms ease-out;
+}
+#team-room::before { z-index: 1; }
+#team-room .team-caption::before {
+  content: "";
+  position: absolute;
+  inset: -85% -26%;
+  z-index: -1;
+  background: radial-gradient(ellipse, rgb(19 14 11 / 54%) 16%, rgb(21 16 11 / 36%) 47%, transparent 73%);
+  pointer-events: none;
+}
+@media (max-width: 760px) {
+  #team-room .team-caption::before { opacity: .7; }
+}

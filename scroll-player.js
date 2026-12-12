@@ -256,8 +256,11 @@ function flyTo(position,options={}){
     options.onComplete?.();
     return;
   }
-  const duration=options.directMenu ? (interval?.duration ?? Math.min(2600,motionCost/atriumFrame*2600))
+  let duration=options.directMenu ? (interval?.duration ?? Math.min(2600,motionCost/atriumFrame*2600))
     : Math.min(6500,Math.max(850,motionCost*1000))*(low>=titleSegment.offset?.5:1);
+  if (options.touch && low >= titleSegment.offset) {
+    duration = Math.min(3800, Math.max(1150, motionCost * 630));
+  }
   const positionAt=fraction=>{
     let remaining=fraction*motionCost;
     for(const piece of pieces){if(remaining<=piece.cost)return piece.a+(piece.b-piece.a)*remaining/piece.cost;remaining-=piece.cost}
@@ -341,7 +344,7 @@ function returnToStart(){
   if(location.hash) history.replaceState(history.state,'','#home');
   scrollTo({top:routeTop(0),behavior:'instant'});
 }
-function advanceStage(direction){
+function advanceStage(direction, touch = false){
   if(flight){
     // Trackpad inertia cannot skip a scene, but an opposite gesture reverses it.
     const moving=Math.sign(flightTarget-(directMenuFlight?lastRoutePosition:routePosition()));
@@ -354,7 +357,7 @@ function advanceStage(direction){
     ?stagePositions.findIndex(stop=>stop>position+tolerance)
     :stagePositions.findLastIndex(stop=>stop<position-tolerance);
   if(next<0){if(direction>0)returnToStart();return;}
-  flyTo(stagePositions[next]);
+  flyTo(stagePositions[next], {touch});
 }
 function routeInputAllowed(target){
   return !document.querySelector('dialog[open]')
@@ -399,19 +402,15 @@ addEventListener('keydown',event=>{
   event.preventDefault();
   advanceStage(direction);
 });
-function advanceTouchRoute(direction){
-  if(journey.dataset.segment!=='hall'||flight){
-    advanceStage(direction);
+function advanceTouchRoute(direction) {
+  if (journey.dataset.segment !== 'hall' || flight) {
+    advanceStage(direction, true);
     return;
   }
-  // Closing a case can shift the scroll offset within its hall on mobile.
-  // Use the visible hall rather than the nearest scroll stop.
-  const nextHall=Number(portfolio.dataset.hallIndex)+direction;
-  if(holds[nextHall]){
-    goToHall(nextHall);
-  }else{
-    goTo(direction<0?chapterPositions[2]:clientsHold.offset+clientsHold.weight*.5);
-  }
+  const next = holds[Number(portfolio.dataset.hallIndex) + direction];
+  const destination = next || (direction < 0 ? reelSegment : clientsHold);
+  recordSection(destination, true);
+  flyTo(destination.offset + destination.weight * (next ? .68 : .5), {touch: true});
 }
 let touchStart=null;
 addEventListener('touchstart',event=>{
@@ -521,12 +520,12 @@ function syncScroll(){
   }
   schedule();
 }
-film.addEventListener('loadeddata',()=>{ready=true;film.pause();film.classList.add('ready');loading.hidden=true;syncScroll();});
+film.addEventListener('loadeddata',()=>{ready=true;film.pause();film.classList.add('ready');loading.classList.add('is-ready');syncScroll();});
 film.addEventListener('seeked',()=>{
   schedule();
   releaseArrivalFrame();
 });
-film.addEventListener('error',()=>{loading.hidden=false;loading.textContent='Не удалось загрузить видео — обновите страницу';});
+film.addEventListener('error',()=>{loading.classList.remove('is-ready');loading.removeAttribute('aria-label');loading.textContent='Не удалось загрузить видео — обновите страницу';});
 film.addEventListener('play',()=>film.pause());
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncScroll();});
 addEventListener('scroll',syncScroll,{passive:true});
