@@ -66,7 +66,10 @@
   window.updateGlassScene = progress => {
     const available = progress >= 0;
     const changed = available === scene.inert;
-    scene.style.opacity = available ? 1 : 0;
+    if (changed) {
+      scene.classList.toggle('projecting', available);
+      window.showProjection?.(available);
+    }
     scene.inert = !available;
     scene.setAttribute('aria-hidden', String(!available));
     if (changed) {

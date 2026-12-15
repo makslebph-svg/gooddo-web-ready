@@ -12,8 +12,27 @@
   });
   function prepareStill(index) {
     const image = stills[index];
-    if (!image || image.hasAttribute('src')) return;
-    image.src = 'assets/route-v27/' + config.people[index].id + '.webp';
+    if (!image || image.dataset.requested) return;
+    image.dataset.requested = 'true';
+    const src = 'assets/route-v27/' + config.people[index].id + '.webp';
+    if (!window.OffscreenCanvas || !window.Worker || !window.isSecureContext) {
+      image.src = src;
+      return;
+    }
+    // Use one compressed download for the still and its lighting texture.
+    fetch(src).then(response => {
+      if (!response.ok) throw Error('Missing team photo');
+      return response.blob();
+    }).then(blob => {
+      image.lightSource = blob;
+      const url = URL.createObjectURL(blob);
+      image.addEventListener('load', () => URL.revokeObjectURL(url), {once:true});
+      image.addEventListener('error', () => {
+        URL.revokeObjectURL(url);
+        image.src = src;
+      }, {once:true});
+      image.src = url;
+    }).catch(() => { image.src = src; });
   }
   const clamp=p=>Math.max(0,Math.min(1,p));
   const captions=config.people.map(person=>{

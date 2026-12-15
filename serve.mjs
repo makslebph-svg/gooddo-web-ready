@@ -7,7 +7,7 @@ import {acceptLead,countDownload} from './leads.mjs';
 const root=fileURLToPath(new URL('.',import.meta.url));
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript','.webp':'image/webp','.jpg':'image/jpeg','.css':'text/css','.png':'image/png','.mp4':'video/mp4','.webm':'video/webm','.ttf':'font/ttf','.woff2':'font/woff2','.json':'application/json','.pdf':'application/pdf','.svg':'image/svg+xml','.txt':'text/plain','.xml':'application/xml','.ico':'image/x-icon','.vtt':'text/vtt'};
 const host=process.env.HOST || '127.0.0.1';
-const port=Number(process.env.PORT || 3027);
+const port=Number(process.env.PORT || 3059);
 http.createServer(async (req,res)=>{
   let pathname;
   try {pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname)}

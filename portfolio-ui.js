@@ -86,7 +86,6 @@
   });
   showCarousel();
   }
-  renderCards();
 
   function artworkFor(work) {
     return window.GOODDO_CASE_MEDIA[work.id] || {};

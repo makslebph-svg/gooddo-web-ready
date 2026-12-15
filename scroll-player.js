@@ -81,18 +81,16 @@ const routeMedia = window.GOODDO_ROUTE_MEDIA;
 const normalSource = matchMedia('(max-width:760px)').matches ? routeMedia.mobile : routeMedia.desktop;
 film.src = lightweightRoute ? 'assets/route-v27/route-lite-v56.mp4' : normalSource;
 film.muted=true;
-film.load();
+
 const menuFlightData=window.GOODDO_MENU_FLIGHT;
 const menuFlightTracks={};
-const menuFlightBlur = document.querySelector('#menu-flight-blur feGaussianBlur');
-const useLightweightMenuBlur = matchMedia('(max-width:760px)');
 function prepareMenuTrack(direction) {
   if (!menuFlightData || reducedMotion.matches || menuFlightTracks[direction]) return;
   const video = document.createElement('video');
   video.className = 'menu-flight-video';
   video.muted = true;
   video.playsInline = true;
-  video.preload = 'auto';
+  video.preload = 'metadata';
   video.setAttribute('aria-hidden', 'true');
   video.src = menuFlightData[direction];
   film.after(video);
@@ -115,8 +113,9 @@ function render(now){
   request=0;
   if(!ready||document.hidden||directMenuFlight&&menuPlayback)return;
   if(film.seeking&&now-lastSeek<450)return;
-  const time=Math.min(targetTime,film.duration-1/24);
-  if(Math.abs(film.currentTime-time)>1/60){lastSeek=now;film.currentTime=time;}
+  // Many displays refresh several times per frame of the 24 fps route.
+  const time=Math.min(Math.round(targetTime/frame)*frame,film.duration-frame);
+  if(Math.abs(film.currentTime-time)>frame*.49){lastSeek=now;film.currentTime=time;}
 }
 const routeScrollableHeight=()=>Math.max(1,journey.offsetHeight-stage.offsetHeight);
 const routeTop=position=>journey.offsetTop+position/total*routeScrollableHeight();
@@ -129,34 +128,25 @@ function updateMenuFlightBlur(playback, progress, sourceTime) {
   // Fade over the first and last 140 ms, with shorter ramps on short jumps.
   const edge = Math.min(.3, .14 / (end - start));
   const ramp = clamp(Math.min(progress, 1 - progress) / edge);
-  if (!ramp || reducedMotion.matches || !menuFlightBlur) {
-    video.style.removeProperty('filter');
-    return;
-  }
-
   const strength = ramp * ramp * (3 - 2 * ramp);
-  if (useLightweightMenuBlur.matches) {
-    video.style.filter = 'blur(' + (strength * 1.8).toFixed(1) + 'px)';
-    return;
-  }
-  // Use a vertical streak near the descent and final ascent.
   const vertical = Math.max(clamp((4.5 - sourceTime) / 1.5), clamp((sourceTime - (atriumFrame - 2.5)) / 1.5));
-  const x = (strength * (3.2 - 2.1 * vertical)).toFixed(1);
-  const y = (strength * (1.1 + 2.1 * vertical)).toFixed(1);
-  const deviation = x + ' ' + y;
-  if (menuFlightBlur.getAttribute('stdDeviation') !== deviation) {
-    menuFlightBlur.setAttribute('stdDeviation', deviation);
-  }
-  video.style.filter = 'url(#menu-flight-blur)';
+  const crop = parseFloat(video.style.objectPosition) / 100;
+  window.galleryCinema?.streak(video, strength, vertical, crop);
 }
 function clearMenuPlayback(){
+  window.galleryCinema?.clear();
   if(!menuPlayback)return;
   menuPlayback.video.pause();
   menuPlayback.video.classList.remove('is-visible');
-  menuPlayback.video.style.removeProperty('filter');
+
   menuPlayback=null;
 }
 function stopFlight(){
+  if(folding){
+    folding.animations.forEach(a=>a.cancel());
+    folding=null;
+    reelScene.style.pointerEvents='';
+  }
   const wasPlayingMenuFlight=directMenuFlight&&menuPlayback;
   if(flight)cancelAnimationFrame(flight);
   flight=0;
@@ -204,7 +194,7 @@ function startMenuPlayback(interval,destinationTime){
   if(!interval)return;
   prepareMenuTrack(interval.direction);
   const video=menuFlightTracks[interval.direction];
-  if(video.error)return;
+  if(!video || video.error)return;
   const playback={video,start:interval.start,end:interval.end,destinationTime,visible:false,landingPrimed:false};
   try{
     video.currentTime=interval.start;
@@ -226,7 +216,41 @@ function revealArrival(){
   // Hold the arrival frame until the main route has decoded its frame.
   releaseArrivalFrame();
 }
+// Keep the route still until the light has returned to the pedestal.
+const reelScene = document.getElementById('glass-scene');
+let folding = null;
+function foldBefore(leave) {
+  if (folding) { folding.leave = leave; return true; }
+  if (reducedMotion.matches || !reelScene.classList.contains('projecting')) return false;
+  const panel = document.getElementById('glass-shell');
+  const h = reelScene.clientHeight, w = reelScene.clientWidth;
+  const y = Math.min(h*.47, Math.max(w,h*16/9)*.131);
+  const x = -Math.max(w,h*16/9)*.0135;
+  const animations = [];
+  const run = (el,frames,duration) => animations.push(el.animate(frames,{duration,fill:'forwards',easing:'cubic-bezier(.52,.04,.32,1)'}));
+  document.getElementById('showreel-video').pause();
+  reelScene.style.pointerEvents = 'none';
+  run(panel,[{}, {offset:.57, transform:'scale(.93,.016)',filter:'brightness(3)'},
+    {transform:'translate('+x+'px,'+y+'px) scale(.18,.008)',filter:'brightness(5)',opacity:0}],530);
+  run(reelScene.querySelector('.showreel-heading'),[{}, {opacity:0}],160);
+  run(reelScene.querySelector('.floor-image'),[{}, {opacity:0}],400);
+  run(reelScene.querySelector('.projection'),[{}, {transform:'translateY('+y+'px) scaleY(.06)',opacity:0}],570);
+  const state = folding = {leave, animations};
+  Promise.all(animations.map(a=>a.finished)).then(()=>{
+    if (folding !== state) return;
+    folding = null;
+    window.updateGlassScene(-1);
+    reelScene.style.transition = 'none';
+    reelScene.style.pointerEvents = '';
+    reelScene.getBoundingClientRect();
+    animations.forEach(a=>a.cancel());
+    reelScene.style.transition = '';
+    state.leave();
+  }).catch(()=>{});
+  return true;
+}
 function flyTo(position,options={}){
+  if (Math.abs(routeTop(position)-scrollY)>2 && foldBefore(()=>flyTo(position,options))) return;
   stopFlight();
   const from=scrollY,to=routeTop(position),distance=Math.abs(to-from);
   if(reducedMotion.matches||distance<2){scrollTo({top:to,behavior:'instant'});options.onComplete?.();return;}
@@ -271,6 +295,9 @@ function flyTo(position,options={}){
   directMenuFlight=Boolean(options.directMenu);
   if(directMenuFlight){
     journey.classList.add('is-menu-flying');
+    window.galleryCinema?.scene({kind:'travel'},true);
+    window.teamReveal(-1);
+    previousSegment = null;
     window.updateGlassScene?.(-1);
     startMenuPlayback(interval,options.destinationTime);
   }
@@ -301,6 +328,7 @@ function flyTo(position,options={}){
       menuPlayback.video.style.objectPosition=window.teamObjectPosition(sourceTime);
       if (menuPlayback.visible) updateMenuFlightBlur(menuPlayback, p, sourceTime);
     }
+    if (interval) window.galleryCinema?.move(sourceTime);
     const progress=interval?clamp((sourceTime-originTime)/(options.destinationTime-originTime)):p*p*(3-2*p);
     const currentPosition=p<1?positionAt(progress):position;
     if(menuPlayback&&p<1){
@@ -448,10 +476,18 @@ addEventListener('touchend',event=>{
   if(vertical)advanceTouchRoute(dy<0?1:-1);
 },{passive:false});
 addEventListener('touchcancel',()=>{touchStart=null;},{passive:true});
+let previousSegment, previousMotion;
 function syncScroll(){
   const progress=clamp((scrollY-journey.offsetTop)/routeScrollableHeight());
   const forward=scrollY>previousY+1;
   previousY=scrollY;
+  if (!flight && previousSegment === reelSegment && !reducedMotion.matches &&
+      (progress*total < reelSegment.offset || progress*total >= reelSegment.offset+reelSegment.weight) &&
+      reelScene.classList.contains('projecting')) {
+    scrollTo({top:routeTop(lastRoutePosition),behavior:'instant'});
+    if (!folding) foldBefore(()=>flyTo(progress*total));
+    return;
+  }
   if(forward&&progress>=.999){returnToStart();return;}
   const position=progress*total;
   lastRoutePosition=position;
@@ -465,47 +501,59 @@ function syncScroll(){
     schedule();
     return;
   }
-  window.updateStudioSequence?.(s,p);
-  window.updateTeamRoute?.(s,p);
+  window.galleryCinema?.move(targetTime);
+  const changed = previousSegment !== s;
+  window.teamReveal(s.kind==='team-hold' && !flight ? s.teamIndex : -1);
+  previousSegment = s;
+  if (changed || s.kind.startsWith('team-')) window.updateTeamRoute?.(s,p);
+  window.galleryCinema?.scene(s,Boolean(flight));
   window.GooddoClients?.render(s.kind==='clients'?1:0);
-  window.updateCasesNavigation?.(s,!!flight);
-  const hallVisible=s.kind==='hall';
-  portfolio.style.opacity=hallVisible?1:0;
-  portfolio.style.transform='none';
-  portfolio.inert=!hallVisible;
-  portfolio.setAttribute('aria-hidden',String(!hallVisible));
-  window.updateHallWalk?.(((hallVisible?s.hall:Math.max(0,s.hall))+.65)/window.GOODDO_HALLS.length,hallVisible);
-  const finalVisible=s.kind==='final';
-  finalScene.style.visibility=finalVisible?'visible':'hidden';
-  finalScene.inert=!finalVisible;
-  finalScene.setAttribute('aria-hidden',String(!finalVisible));
-  film.style.opacity=1;
-  const reelBlur=s.kind==='approach'?5*clamp((p-.12)/.88):s.kind==='showreel'?5:s.kind==='portal'?5*(1-clamp(p/.28)):0;
-  journey.style.setProperty('--route-reel-blur',`${reelBlur.toFixed(2)}px`);
-  const heroOpacity=s.kind==='hero'?1-clamp((p-.1)/.75):0;
-  heroCopy.style.opacity=heroOpacity;
-  heroCopy.inert=heroOpacity<.1;
-  const factsOpacity=s.kind==='titles'?clamp(p/.18)*clamp((1-p)/.15):s.kind==='approach'?1-clamp(p/.12):0;
-  const facts=document.getElementById('story-titles');
-  facts.style.setProperty('--studio-wash','0');
-  facts.style.setProperty('--facts-opacity',factsOpacity);
-  facts.inert=factsOpacity<.1;facts.setAttribute('aria-hidden',String(factsOpacity<.1));
-  titles.forEach((title,i)=>{
-    const opacity=factsOpacity;
-    title.style.opacity=opacity;
-    title.style.visibility=opacity>0?'visible':'hidden';
-    title.style.transform=`translateY(${(1-opacity)*18}px)`;
-  });
-  const services=document.getElementById('services-copy');
-  services.style.opacity=0;services.inert=true;
-  document.getElementById('level-transition').style.visibility='hidden';
-  window.updateGlassScene?.(s.kind==='showreel'?p:-1);
+  if ((changed || previousMotion !== !!flight) && window.updateCasesNavigation) {
+    previousMotion = !!flight;
+    window.updateCasesNavigation(s,previousMotion);
+  }
+  if (changed) {
+    const hallVisible=s.kind==='hall';
+    portfolio.style.opacity=hallVisible?1:0;
+    portfolio.style.transform='none';
+    portfolio.inert=!hallVisible;
+    portfolio.setAttribute('aria-hidden',String(!hallVisible));
+    window.updateHallWalk?.(s.hall,hallVisible);
+    const finalVisible=s.kind==='final';
+    finalScene.style.visibility=finalVisible?'visible':'hidden';
+    finalScene.inert=!finalVisible;
+    finalScene.setAttribute('aria-hidden',String(!finalVisible));
+    film.style.opacity=1;
+  }
+  if(changed || s.kind==='hero'){
+    const heroOpacity=s.kind==='hero'?1-clamp((p-.1)/.75):0;
+    heroCopy.style.opacity=heroOpacity;
+    heroCopy.inert=heroOpacity<.1;
+  }
+  if(changed || s.kind==='titles' || s.kind==='approach'){
+    const factsOpacity=s.kind==='titles'?clamp(p/.18)*clamp((1-p)/.15):s.kind==='approach'?1-clamp(p/.12):0;
+    const facts=document.getElementById('story-titles');
+    facts.style.setProperty('--studio-wash','0');
+    facts.style.setProperty('--facts-opacity',factsOpacity);
+    facts.inert=factsOpacity<.1;facts.setAttribute('aria-hidden',String(factsOpacity<.1));
+    titles.forEach((title,i)=>{
+      const opacity=factsOpacity;
+      title.style.opacity=opacity;
+      title.style.visibility=opacity>0?'visible':'hidden';
+      title.style.transform=`translateY(${(1-opacity)*18}px)`;
+    });
+  }
+  if (changed) {
+    const services=document.getElementById('services-copy');
+    services.style.opacity=0;services.inert=true;
+    window.updateGlassScene?.(s.kind==='showreel'?p:-1);
+  }
   document.getElementById('journey-progress').style.transform=`scaleX(${progress})`;
   journey.dataset.progress=progress.toFixed(4);
   journey.dataset.targetTime=targetTime.toFixed(3);
   journey.dataset.segment=s.kind;
   if (historyReady && !flight && !document.getElementById('project').open) recordSection(s, false);
-  const chapter=finalVisible?5:s.kind.startsWith('team-')?4:position>=holds[0].offset?3:position>=approachSegment.offset?2:position>=titleSegment.offset?1:0;
+  const chapter=s.kind==='final'?5:s.kind.startsWith('team-')?4:position>=holds[0].offset?3:position>=approachSegment.offset?2:position>=titleSegment.offset?1:0;
   const activeButton = s.kind === 'clients' ? clientsNavButton : chapters[chapter];
   if (activeButton !== currentNavButton) {
     currentNavButton?.removeAttribute('aria-current');
@@ -520,12 +568,29 @@ function syncScroll(){
   }
   schedule();
 }
-film.addEventListener('loadeddata',()=>{ready=true;film.pause();film.classList.add('ready');loading.classList.add('is-ready');syncScroll();});
+function showGallery() {
+  if (loading.classList.contains('is-ready') || loading.classList.contains('is-error')) return;
+  // Only wait for the unfinished part of the logo trace.
+  const trace = loading.querySelector('svg path')?.getAnimations?.()[0];
+  const wait = trace ? Math.max(0,650-trace.currentTime) : 0;
+  loading.style.setProperty('--logo-wait', wait+'ms');
+  loading.classList.add('is-ready');
+}
+film.addEventListener('loadedmetadata',()=>{
+  loading.classList.add('has-metadata');
+  ready=true;
+  schedule();
+});
+// The opening still is the first frame. Do not block the home page on video buffering.
+const opening = new Image();
+opening.src = film.poster;
+opening.onload = () => { if (!targetTime && !flight) showGallery(); };
+film.addEventListener('loadeddata',()=>{ready=true;film.pause();film.classList.add('ready');showGallery();syncScroll();});
 film.addEventListener('seeked',()=>{
   schedule();
   releaseArrivalFrame();
 });
-film.addEventListener('error',()=>{loading.classList.remove('is-ready');loading.removeAttribute('aria-label');loading.textContent='Не удалось загрузить видео — обновите страницу';});
+film.addEventListener('error',()=>{loading.classList.remove('is-ready');loading.classList.add('is-error');loading.removeAttribute('aria-label');loading.textContent='Не удалось загрузить видео — обновите страницу';});
 film.addEventListener('play',()=>film.pause());
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncScroll();});
 addEventListener('scroll',syncScroll,{passive:true});
@@ -562,6 +627,7 @@ function recordSection(segment, push) {
   history[push ? 'pushState' : 'replaceState']({}, '', '#' + name);
 }
 function restoreRouteSection() {
+  if (location.hash !== '#showreel' && foldBefore(restoreRouteSection)) return;
   historyReady = false;
   stopFlight();
   let key = location.hash.slice(1) || 'home';

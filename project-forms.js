@@ -40,9 +40,7 @@
       inputs.hidden = false;
     }
     modal.querySelector('[name="Project"]').value = project;
-    document.querySelectorAll('video').forEach(video => {
-      if (!video.muted) video.pause();
-    });
+    document.querySelectorAll('#showreel-video, #project-video').forEach(video => video.pause());
     modal.showModal();
     modal.querySelector('[name="name"]').focus({ preventScroll: true });
   };
@@ -147,7 +145,7 @@
     const submit = form.querySelector('.t-form__submit');
     consent.after(submit);
     if (email) {
-      submit.insertAdjacentHTML('beforeend', '<a class="presentation-link" href="GoodDo_Presentation.pdf" download>Скачать презентацию</a><a class="contact-telegram" href="https://t.me/ramil_arifullov" target="_blank" rel="noopener">Telegram</a>');
+      submit.insertAdjacentHTML('beforeend', '<a class="contact-telegram" href="https://t.me/ramil_arifullov" target="_blank" rel="noopener">Telegram</a>');
     }
     form.elements.namedItem('name').maxLength = 100;
 

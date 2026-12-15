@@ -319,7 +319,7 @@
   visibility: visible;
 }
 
-#journey.is-menu-flying :is(#hero-copy, #story-titles, #demo, #glass-scene, #clients-scene, #team-room, #final-scene) {
+#journey.is-menu-flying :is(#hero-copy, #story-titles, #demo, #clients-scene, #team-room, #final-scene) {
   opacity: 0 !important;
   visibility: hidden !important;
   transition: none !important;
