@@ -46,33 +46,40 @@
   g.setAttribute('d','M58.94 18.8 A30 30 0 1 0 61.58 27 H31 V37 H51.365 A20 20 0 1 1 49.96 23.2 Z');
   canvas.after(mark);
   let sparks;
-  // A small reveal map avoids thousands of individual full-resolution image crops.
-  const mask = document.createElement('canvas');
-  mask.width = 144;
-  mask.height = 81;
-  const paint = mask.getContext('2d');
-  const pixels = paint.createImageData(mask.width,mask.height);
-  const arrival = new Float32Array(mask.width*mask.height);
-  for (let i=0;i<arrival.length;i++) {
-    const x = (i%mask.width+.5)/mask.width-.5;
-    const y = (Math.floor(i/mask.width)+.5)/mask.height-.5;
-    arrival[i] = .05+Math.hypot(x,y*.68)*1.18+random()*.14;
+  // All three layers share the same moving front, from the emitter to the top.
+  function front(progress) {
+    return bottom - (bottom-top)*ease(progress);
   }
   function buildPicture(progress,span) {
-    if (!cover.naturalWidth || progress<=0 || progress>=1) return;
-    for (let i=0; i<arrival.length; i++) {
-      pixels.data[i*4+3] = 255*ease((progress-arrival[i])/.09);
-    }
-    paint.putImageData(pixels,0,0);
+    if (progress<=0 || progress>=1) return;
+    const y = front(progress);
+    const h = bottom-top;
+    const light = ease(progress/.08)*ease((1-progress)/.14);
     ctx.save();
     ctx.beginPath();
-    ctx.roundRect(left,top,span,bottom-top,Math.min(16,span*.04));
+    ctx.roundRect(left,top,span,h,Math.min(16,span*.04));
     ctx.clip();
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.drawImage(cover,left,top,span,bottom-top);
-    ctx.globalCompositeOperation = 'destination-in';
-    ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(mask,left,top,span,bottom-top);
+    if (cover.naturalWidth) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(left,y,span,bottom-y);
+      ctx.clip();
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.drawImage(cover,left,top,span,h);
+      ctx.restore();
+    }
+    // A soft luminous scan, strongest on the optical axis.
+    const band = ctx.createLinearGradient(0,y-h*.055,0,y+h*.105);
+    band.addColorStop(0,'#30caff00');
+    band.addColorStop(.31,'#65e0ff70');
+    band.addColorStop(.35,'#defffffa');
+    band.addColorStop(.39,'#44dbff9c');
+    band.addColorStop(1,'#1398ef00');
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = light*.78;
+    ctx.fillStyle = band;
+    ctx.fillRect(left,y-h*.055,span,h*.16);
+    halo(width/2,y,span*.45,h*.09,'#74ebff90');
     ctx.restore();
   }
   function sampleMark() {
@@ -109,14 +116,13 @@
       const progress = ease((t-.18-p.start)/.45);
       if (!progress) continue;
       const k = 1-progress;
-      const distance = Math.hypot(p.u,p.v*.68);
-      const arrivalTime = .19+distance*1.12+p.start*.55;
-      const release = ease((build-p.start*.7)/arrivalTime);
-      const alpha = progress*(1-ease((build-arrivalTime+.07)/.13));
+      const release = ease((build-p.start*.58)/(.26+(p.v+.5)*.32));
+      const alpha = progress*(1-ease((build-.35-(p.v+.5)*.57)/.08));
       if (!alpha) continue;
       const x = width/2+p.x*unit*(1-release)+p.u*span*release+
         p.drift*span*(k*(1-k)*.44+release*(1-release)*.25);
-      const y = height/2+p.y*unit*(1-release)+p.v*(bottom-top)*release+k*(base-height*.5);
+      const targetY = front(build) - (bottom-top)*(.015+p.start*.55);
+      const y = (height/2+p.y*unit)*(1-release)+targetY*release+k*(base-height*.5);
       const d = (2.2+(p.size-2.2)*release)*unit*(1-.39*release);
       ctx.globalAlpha = alpha*(1-solid);
       ctx.fillStyle = p.gold ? '#ffce84' : release>.12 ? '#a9edff' : '#fffaec';
@@ -218,13 +224,18 @@
     halo(0,.54,.045,.17,'#affbffc9');
     ctx.restore();
   }
-  function shafts(t,arrival,phaseTime) {
+  function shafts(t,arrival,phaseTime,fold=0) {
     const span = right-left;
-    const open = ease((phaseTime-.87)/.64);
-    const endY = height/2 + (bottom-height/2)*open - Math.min(15,radius*.12);
-    const edge = span*(.39+.53*open);
-    const depth = endY-base;
-    const beam = ctx.createLinearGradient(0,base,0,endY);
+    const progress = Math.max(0,(phaseTime-buildStart)/buildDuration);
+    const open = ease(progress/.24);
+    const markEdge = height/2+Math.max(.8,span*.34/142)*22;
+    // Once the image rises, keep the cone just behind its lower edge.
+    // The scan line carries the light up the face of the screen.
+    const endY = markEdge*(1-open)+(bottom-span*.026)*open;
+    const tip = endY*(1-fold)+base*fold;
+    const edge = span*(.38+.66*open)*(1-fold);
+    const depth = tip-base;
+    const beam = ctx.createLinearGradient(0,base,0,tip);
     beam.addColorStop(0,'#61eeff');
     beam.addColorStop(.45,'#00b5ecb0');
     beam.addColorStop(.92,'#11bfff85');
@@ -238,14 +249,14 @@
       ctx.globalAlpha = arrival*.2*(.7+.3*Math.cos(phase*1.37));
       ctx.beginPath();
       ctx.moveTo(aperture,base);
-      ctx.lineTo(end+spread,endY);
-      ctx.lineTo(end-spread,endY);
+      ctx.lineTo(end+spread,tip);
+      ctx.lineTo(end-spread,tip);
       ctx.fill();
       ctx.globalAlpha = arrival*(.28+.16*Math.sin(phase*2));
       ctx.lineWidth = .65;
       ctx.beginPath();
       ctx.moveTo(aperture,base);
-      ctx.lineTo(end,endY);
+      ctx.lineTo(end,tip);
       ctx.strokeStyle = beam;
       ctx.stroke();
     }
@@ -288,7 +299,7 @@
       }
     }
   }
-  function draw(now,closingPhase) {
+  function draw(now,closingPhase,from,fold) {
     frame = 0;
     if (document.hidden) return;
     const elapsed = (now-started)/1000;
@@ -309,7 +320,7 @@
       ctx.globalAlpha = 1;
     }
     pedestal(rise,fade);
-    if (fade > 0) shafts(closing ? elapsed : t,fade,t);
+    if (fade > 0) shafts(closing ? elapsed : t,fade,closing ? from : t,fold);
     if (!closing) {
       if (t < buildEnd) assemble(t,span);
       else if (mark.style.opacity !== '0') mark.style.opacity = 0;
@@ -331,11 +342,12 @@
     const start = performance.now();
     const atExit = (start-started)/1000;
     const phase = Math.min(1.6, atExit);
+    const from = Math.min(atExit,buildEnd);
     scene.style.setProperty('--light-delay', Math.max(0,(phase-.88)*550)+'ms');
     return new Promise(resolve => {
       function fold(now) {
         const t = reduced.matches ? 0 : Math.max(0, phase-Math.max(0,now-start)/550);
-        draw(now,t);
+        draw(now,t,from,ease((now-start-110)/430));
         mark.style.transform = 'translate(-50%,-50%) scaleY('+ease(1-(now-start)/370)+')';
         if (t > 0 && atExit < buildEnd && now-start < 370 && !document.hidden) {
           ctx.save();
