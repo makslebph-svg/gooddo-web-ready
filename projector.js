@@ -166,7 +166,12 @@
     // The original plate has a stone block at 48.65%, 73.3% of the 16:9 frame.
     // Keep the round emitter registered to its top, even when object-fit crops.
     radius = Math.min(filmWidth*.109, height*.26, width*.44);
-    base = Math.min(height-radius*.46, height*.5+filmWidth*.133);
+    if (scene.clientWidth > scene.clientHeight && scene.clientHeight <= 540) {
+      radius = Math.min(radius,height*.17);
+      base = Math.min(height-radius*.48,bottom+height*.077);
+    } else {
+      base = Math.min(height-radius*.46, height*.5+filmWidth*.133);
+    }
     aperture = width*.5;
     floor.style.top = ((base+radius*.24)/height*100) + '%';
   }

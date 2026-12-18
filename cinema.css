@@ -173,3 +173,9 @@
   #glass-scene, #glass-scene * , #glass-scene *::after { transition: none !important; animation: none !important; }
   #glass-scene.projecting #glass-shell:not(.is-started)::after { opacity: 0; }
 }
+/* In landscape reserve equal clearance above and below the centred player. */
+@media (orientation:landscape) and (max-height:540px) {
+  #glass-scene {
+    --panel: min(88vw,120dvh,calc((50dvh - var(--route-hud-height,68px) - 6px) * 3.55556));
+  }
+}
