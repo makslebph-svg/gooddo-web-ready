@@ -1,0 +1,8 @@
+#glass-scene .projection {
+  mix-blend-mode: normal;
+  opacity: 1;
+}
+#glass-scene.projecting #glass-shell:not(:fullscreen,.is-fs,.is-playing) {
+  box-shadow: 0 0 1px 1px #e3eceeb0, 0 8px 30px #06111f30;
+}
+#glass-scene.projecting .floor-image {opacity: .15}

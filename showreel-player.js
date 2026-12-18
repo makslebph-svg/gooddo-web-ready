@@ -63,6 +63,15 @@
     'case', () => caseDialog.open && !caseDialog.classList.contains('closing') && !casePlayer.hidden,
     caseStatus, 'Смотреть видео');
 
+  window.retractGlassScene = async () => {
+    showreel.stop();
+    scene.inert = true;
+    scene.setAttribute('aria-hidden','true');
+    scene.classList.replace('projecting','retracting');
+    await window.retractProjection?.();
+    scene.classList.remove('retracting');
+  };
+
   window.updateGlassScene = progress => {
     const available = progress >= 0;
     const changed = available === scene.inert;

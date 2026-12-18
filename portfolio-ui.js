@@ -145,6 +145,7 @@
     }
     document.querySelector('.project-tag').textContent = work.format;
     if (artwork.video) {
+      video.preload = 'metadata';
       video.src = artwork.video;
     } else {
       video.removeAttribute('src');
@@ -181,11 +182,7 @@
       flight = media.animate([{transform:flightTransform(from),opacity:.45},{transform:'none',opacity:1}],{duration:650,easing:'cubic-bezier(.2,.8,.2,1)'});
     }
     close.focus({preventScroll:true});
-    if (artworkFor(works[selected]).video) {
-      video.play().catch(() => {
-        if (dialog.open && !closing && !player.hidden && video.paused) playerStatus.textContent = 'Нажмите воспроизведение в плеере';
-      });
-    }
+
   }
 
   async function closeProject() {
@@ -286,7 +283,7 @@
     setProject(selected + direction);
     history.replaceState(history.state, '', projectHash());
     dialog.scrollTop = 0;
-    if (artworkFor(works[selected]).video) video.play().catch(() => {});
+
   }
   document.getElementById('prev').onclick = () => switchProject(-1);
   document.getElementById('next').onclick = () => switchProject(1);

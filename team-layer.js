@@ -55,11 +55,15 @@
     const filmWidth = 1920 * scale;
     const filmHeight = 1080 * scale;
     const captionWidth = mobile ? width - 36 : Math.min(430, anchor.w * filmWidth, width - 40);
-    const x = mobile ? 18 : anchor.x * filmWidth - (filmWidth - width) / 2;
+    caption.style.maxWidth = captionWidth + 'px';
+    // Anchor the text edge nearest the subject, including after font loading.
+    const rightAligned = anchor.align === 'right';
+    const actualWidth = caption.offsetWidth;
+    const x = mobile ? (rightAligned ? width - actualWidth - 18 : 18)
+      : anchor.x * filmWidth - (filmWidth - width) / 2 - (rightAligned ? actualWidth : 0);
     const y = mobile ? height * anchor.mobileY : anchor.y * filmHeight - (filmHeight - height) / 2;
-    caption.style.width = captionWidth + 'px';
     Object.assign(caption.style, {
-      left: Math.max(mobile ? 18 : 20, Math.min(width - captionWidth - 18, x)) + 'px',
+      left: Math.max(mobile ? 18 : 20, Math.min(width - actualWidth - 18, x)) + 'px',
       right: 'auto',
       top: Math.max(menuBottom + 12, Math.min(height - caption.offsetHeight - 20, y)) + 'px',
       bottom: 'auto'

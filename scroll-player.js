@@ -141,12 +141,28 @@ function clearMenuPlayback(){
 
   menuPlayback=null;
 }
-function stopFlight(){
-  if(folding){
-    folding.animations.forEach(a=>a.cancel());
-    folding=null;
-    reelScene.style.pointerEvents='';
+// Keep the camera on its hold until the optical effect is fully gone.
+let reelDeparture = null;
+function waitForReel(position, proceed) {
+  const stay = position >= reelSegment.offset && position < reelSegment.offset + reelSegment.weight;
+  if (reelDeparture) {
+    // Coalesce wheel inertia, but honour a new menu choice or reversal.
+    reelDeparture.next = stay ? null : proceed;
+    return true;
   }
+  if (stay || reducedMotion.matches || !document.querySelector('#glass-scene.projecting')) return false;
+  stopFlight();
+  reelDeparture = {next:proceed};
+  window.retractGlassScene().then(() => {
+    const next = reelDeparture.next;
+    reelDeparture = null;
+    if (next) next();
+    else window.updateGlassScene(0);
+  });
+  return true;
+}
+function stopFlight(){
+  if (reelDeparture) reelDeparture.next = null;
   const wasPlayingMenuFlight=directMenuFlight&&menuPlayback;
   if(flight)cancelAnimationFrame(flight);
   flight=0;
@@ -216,41 +232,8 @@ function revealArrival(){
   // Hold the arrival frame until the main route has decoded its frame.
   releaseArrivalFrame();
 }
-// Keep the route still until the light has returned to the pedestal.
-const reelScene = document.getElementById('glass-scene');
-let folding = null;
-function foldBefore(leave) {
-  if (folding) { folding.leave = leave; return true; }
-  if (reducedMotion.matches || !reelScene.classList.contains('projecting')) return false;
-  const panel = document.getElementById('glass-shell');
-  const h = reelScene.clientHeight, w = reelScene.clientWidth;
-  const y = Math.min(h*.47, Math.max(w,h*16/9)*.131);
-  const x = -Math.max(w,h*16/9)*.0135;
-  const animations = [];
-  const run = (el,frames,duration) => animations.push(el.animate(frames,{duration,fill:'forwards',easing:'cubic-bezier(.52,.04,.32,1)'}));
-  document.getElementById('showreel-video').pause();
-  reelScene.style.pointerEvents = 'none';
-  run(panel,[{}, {offset:.57, transform:'scale(.93,.016)',filter:'brightness(3)'},
-    {transform:'translate('+x+'px,'+y+'px) scale(.18,.008)',filter:'brightness(5)',opacity:0}],530);
-  run(reelScene.querySelector('.showreel-heading'),[{}, {opacity:0}],160);
-  run(reelScene.querySelector('.floor-image'),[{}, {opacity:0}],400);
-  run(reelScene.querySelector('.projection'),[{}, {transform:'translateY('+y+'px) scaleY(.06)',opacity:0}],570);
-  const state = folding = {leave, animations};
-  Promise.all(animations.map(a=>a.finished)).then(()=>{
-    if (folding !== state) return;
-    folding = null;
-    window.updateGlassScene(-1);
-    reelScene.style.transition = 'none';
-    reelScene.style.pointerEvents = '';
-    reelScene.getBoundingClientRect();
-    animations.forEach(a=>a.cancel());
-    reelScene.style.transition = '';
-    state.leave();
-  }).catch(()=>{});
-  return true;
-}
 function flyTo(position,options={}){
-  if (Math.abs(routeTop(position)-scrollY)>2 && foldBefore(()=>flyTo(position,options))) return;
+  if (waitForReel(position, () => flyTo(position,options))) return;
   stopFlight();
   const from=scrollY,to=routeTop(position),distance=Math.abs(to-from);
   if(reducedMotion.matches||distance<2){scrollTo({top:to,behavior:'instant'});options.onComplete?.();return;}
@@ -296,7 +279,6 @@ function flyTo(position,options={}){
   if(directMenuFlight){
     journey.classList.add('is-menu-flying');
     window.galleryCinema?.scene({kind:'travel'},true);
-    window.teamReveal(-1);
     previousSegment = null;
     window.updateGlassScene?.(-1);
     startMenuPlayback(interval,options.destinationTime);
@@ -414,7 +396,7 @@ addEventListener('wheel',event=>{
   if(scrollY<journey.offsetTop-2||scrollY>journey.offsetTop+routeScrollableHeight()+2)return;
   event.preventDefault();
   const now=performance.now(),newGesture=now-lastWheelEvent>130;lastWheelEvent=now;
-  if(!flight&&!newGesture&&now-lastFlightEnd<180)return;
+  if(!flight&&!newGesture&&(reelDeparture||now-lastFlightEnd<180))return;
   advanceStage(Math.sign(event.deltaY));
 },{passive:false});
 addEventListener('keydown',event=>{
@@ -481,15 +463,17 @@ function syncScroll(){
   const progress=clamp((scrollY-journey.offsetTop)/routeScrollableHeight());
   const forward=scrollY>previousY+1;
   previousY=scrollY;
+  const position=progress*total;
+  // Scrollbar drags and native PageDown over the menu bypass the gesture handlers.
+  // Restore our last stable scroll position before changing the film time.
   if (!flight && previousSegment === reelSegment && !reducedMotion.matches &&
-      (progress*total < reelSegment.offset || progress*total >= reelSegment.offset+reelSegment.weight) &&
-      reelScene.classList.contains('projecting')) {
+      (reelDeparture || document.querySelector('#glass-scene.projecting')) &&
+      (position < reelSegment.offset || position >= reelSegment.offset + reelSegment.weight)) {
     scrollTo({top:routeTop(lastRoutePosition),behavior:'instant'});
-    if (!folding) foldBefore(()=>flyTo(progress*total));
+    waitForReel(position, () => flyTo(position));
     return;
   }
   if(forward&&progress>=.999){returnToStart();return;}
-  const position=progress*total;
   lastRoutePosition=position;
   const s=segments.find(s=>position<s.offset+s.weight)||segments.at(-1);
   const p=clamp((position-s.offset)/s.weight);
@@ -503,7 +487,6 @@ function syncScroll(){
   }
   window.galleryCinema?.move(targetTime);
   const changed = previousSegment !== s;
-  window.teamReveal(s.kind==='team-hold' && !flight ? s.teamIndex : -1);
   previousSegment = s;
   if (changed || s.kind.startsWith('team-')) window.updateTeamRoute?.(s,p);
   window.galleryCinema?.scene(s,Boolean(flight));
@@ -627,9 +610,6 @@ function recordSection(segment, push) {
   history[push ? 'pushState' : 'replaceState']({}, '', '#' + name);
 }
 function restoreRouteSection() {
-  if (location.hash !== '#showreel' && foldBefore(restoreRouteSection)) return;
-  historyReady = false;
-  stopFlight();
   let key = location.hash.slice(1) || 'home';
   if (key === 'portfolio' || key === 'cases') key = routeNames.get(holds[0]);
   const parts = key.split('/');
@@ -637,6 +617,9 @@ function restoreRouteSection() {
   const section = projectId ? parts.slice(0, 2).join('/') : key;
   const segment = segments.find(item => routeNames.get(item) === section) || segments[0];
   const position = stagePositions.find(stop => stop >= segment.offset && stop < segment.offset + segment.weight);
+  if (waitForReel(position, restoreRouteSection)) return;
+  historyReady = false;
+  stopFlight();
   scrollTo({top: routeTop(position), behavior:'instant'});
   syncScroll();
   window.restorePortfolio(segment.kind === 'hall' ? projectId : null, history.state?.card);

@@ -74,7 +74,7 @@
   #loading.is-ready { transition: none; }
   .cinema-layer { display: none; }
 }
-/* Two sources, one fixed optical centre for the entire reveal. */
+/* Projection from the centre of the pedestal. */
 #glass-scene {
   --panel: min(88vw, 64dvh, 1024px);
   --half-height: calc(var(--panel) * .28125);
@@ -93,7 +93,22 @@
   background: radial-gradient(ellipse at center,#11121b10,#1212215c);
   transition: background-color .8s;
 }
-#glass-scene:has(.is-playing)::after { background-color: #070c18ac; }
+#glass-scene.projecting::after {
+  background-color: rgb(3 8 16 / 82%);
+  transition: background-color .6s .28s;
+}
+#glass-scene.retracting {
+  visibility: visible;
+  opacity: 1;
+  transition: none;
+}
+#glass-scene.retracting::after { transition: background-color .33s var(--light-delay, .39s); }
+#glass-scene.retracting #glass-shell:not(:fullscreen,.is-fs) {
+  transition: clip-path .38s ease-in, opacity .18s .18s;
+  pointer-events: none;
+}
+#glass-scene.retracting :is(.gd-controls,.gd-bigplay,.gd-dismiss) {visibility:hidden}
+#glass-scene:not(.projecting,.retracting) { transition: none; }
 #glass-scene .floor-image {
   position: absolute;
   left: 50%;
@@ -117,7 +132,7 @@
   opacity: 1;
   transition: opacity .65s;
 }
-#glass-scene:has(.is-playing) .projection { opacity: .39; }
+
 #glass-scene .showreel-heading {
   position: absolute;
   bottom: calc(50% + var(--half-height) + 1.6dvh);
@@ -144,28 +159,9 @@
 #glass-scene.projecting #glass-shell:not(:fullscreen,.is-fs) {
   clip-path: inset(-62px round 16px);
   opacity: 1;
-  transition: clip-path .88s .88s cubic-bezier(.3,.76,.25,1), opacity .38s .86s, box-shadow .5s;
+  transition: opacity .26s var(--picture-delay, 0s) ease-out, box-shadow .5s;
 }
 #glass-scene.projecting #glass-shell.is-playing:not(:fullscreen,.is-fs) { box-shadow: 0 12px 44px #070b1655; }
-#glass-scene.projecting #glass-shell:not(.is-started,:fullscreen,.is-fs)::after {
-  content: "";
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  z-index: 9;
-  border: 1px solid #fffbedbf;
-  border-radius: inherit;
-  box-shadow: inset 0 0 22px #cbf1ff52;
-  background: linear-gradient(transparent 4%,#caeeff55 38%,#fffdea 50%,#ffd9a04d 62%,transparent 96%);
-  animation: materialize .95s .85s both;
-}
-@keyframes materialize {
-  0%,24% { background-size: 100% 100%; opacity: 1; }
-  72% { background-size: 100% 4px; opacity: .22; }
-  100% { background-size: 100% 2px; opacity: 0; }
-}
-#glass-scene.projecting #glass-shell:not(.is-started) .gd-bigplay { animation: reveal-play .42s 1.36s backwards; }
-@keyframes reveal-play { from { opacity: 0; } }
 @media(max-height:430px) {
   #glass-scene { --panel: 56dvh; }
   #glass-scene .showreel-heading { font-size: 20px; }
@@ -177,4 +173,3 @@
   #glass-scene, #glass-scene * , #glass-scene *::after { transition: none !important; animation: none !important; }
   #glass-scene.projecting #glass-shell:not(.is-started)::after { opacity: 0; }
 }
-#team-room .team-caption { z-index: 3; }
