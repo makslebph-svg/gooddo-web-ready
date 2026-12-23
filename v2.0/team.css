@@ -1,0 +1,115 @@
+#team {
+  background:#110f0c; color:#f6efdf;
+  position:relative; height:320vh; height:320svh;
+  font-family:Montserrat,sans-serif;
+}
+#team .cast-scene {
+  --depth:1;
+  position:sticky; top:0; height:100vh; height:100svh; overflow:hidden; overflow:clip; isolation:isolate;
+}
+#team .cast-room {
+  position:absolute; inset:-2%; z-index:-2;
+  background:center 58% / cover url("assets/people/room.webp");
+  filter:sepia(.43) saturate(.74) brightness(.72) blur(1px);
+  transform:scale(calc(.98 + var(--depth) * .06));
+}
+#team .cast-scene::before {
+  content:""; position:absolute; inset:0; z-index:-1;
+  background:linear-gradient(180deg,#080705 0%,#100c08cf 19%,#130e0970 49%,#160e0887 64%,#0b0907ed 82%,#0b0907 100%),radial-gradient(ellipse at 50% 55%,transparent 17%,#0b0907c9 83%);
+}
+#team #cast-heading {
+  position:absolute;top:max(90px,14%); width:100%; margin:0; text-align:center;
+  font-family:Montserrat,sans-serif; font-size:clamp(12px,1vw,16px);
+  line-height:1.3; font-weight:500; letter-spacing:.14em; text-transform:uppercase; color:#e5c498;
+}
+#team .cast-stage {
+  position:absolute; left:50%; bottom:25%; height:51%; width:min(93vw,146vh);
+  transform-origin:50% 90%;
+  transform:translateX(-50%) scale(calc(.79 + var(--depth)*.21)); display:flex;
+}
+#team button {
+  box-sizing:border-box; appearance:none; background:none; padding:0; margin:0;
+  border:0; color:inherit; cursor:pointer; touch-action:manipulation; border-radius:0;
+}
+#team button:focus-visible {outline:2px solid #f6ddad;outline-offset:3px}
+#team .cast-actor {
+  position:relative; width:25%; height:100%; display:block; flex:none;
+}
+#team .cast-actor * {pointer-events:none}
+#team .cast-figure {
+  display:block; position:absolute; bottom:0; left:50%; height:100%; width:100%;
+  transform-origin:50% 97%; transform:translateX(-50%) scale(.93);
+  filter:brightness(.045) saturate(.1) drop-shadow(1px -1px 1px #ffce893f);
+  transition:filter .55s,transform .65s cubic-bezier(.2,.75,.16,1);
+}
+#team .cast-actor:nth-child(2) .cast-figure {height:74%}
+#team .cast-actor:nth-child(3) .cast-figure {height:96%}
+#team .cast-actor:nth-child(4) .cast-figure {height:102%}
+#team .cast-figure img {
+  display:block; margin:auto; width:100%; height:100%; object-fit:contain; object-position:center bottom;
+  -webkit-mask:var(--matte) center bottom / contain no-repeat;
+  mask:var(--matte) center bottom / contain no-repeat;
+}
+#team .cast-light {position:absolute; inset:-58% -35% -14%;opacity:0; transition:opacity .6s;filter:blur(14px)}
+#team .cast-light::before {
+  content:"";position:absolute; inset:0;
+  background:linear-gradient(#fff2bd03,#ffd89677 50%,#f6be7340 73%,#ffcf870a);
+  clip-path:polygon(44% 0,56% 0,93% 94%,7% 94%);
+}
+#team .cast-light::after {
+  content:"";position:absolute; inset:84% 0 0;
+  background:radial-gradient(ellipse,#ffe5b0af 4%,#ffb75444 35%,transparent 70%);
+}
+#team .cast-actor::after {
+  content:"";position:absolute;bottom:-1%; left:10%; width:80%; height:8%;
+  background:radial-gradient(ellipse,#080705d6 5%,transparent 70%);pointer-events:none;
+}
+#team .cast-actor[aria-pressed=true] .cast-figure {
+  transform:translateX(-50%) scale(1);
+  filter:brightness(.96) saturate(.84) sepia(.13) drop-shadow(0 -1px 3px #ffc37a52);
+}
+#team .cast-actor[aria-pressed=true] .cast-light {opacity:1}
+@media(hover:hover){
+  #team .cast-actor[aria-pressed=false]:hover .cast-light {opacity:.33}
+  #team .cast-actor[aria-pressed=false]:hover .cast-figure {filter:brightness(.24) saturate(.3)}
+}
+#team .cast-label {
+  position:absolute;top:79%; left:50%;transform:translateX(-50%);
+  display:grid;grid-template-columns:52px 1fr 52px;align-items:start; width:min(96%,740px);
+}
+#team .cast-label button {height:clamp(46px,6vh,78px);display:grid;place-items:center;color:#f4cf97}
+#team .cast-label svg {width:32px;fill:none;stroke:currentColor;stroke-width:1.4}
+#team .cast-text {text-align:center;line-height:1.36;text-wrap:balance}
+#team .cast-text strong {
+  font:700 clamp(36px,min(5vw,7.3vh),92px)/1 "Bebas Neue",sans-serif;
+  display:block; margin-bottom:9px; animation:cast-rise .42s ease-out both;
+}
+#team .cast-text span {display:block;font-size:clamp(14px,1.1vw,19px);animation:cast-rise .45s .05s ease-out both}
+@keyframes cast-rise {from {opacity:0; transform:translateY(7px)}to {opacity:1;transform:none}}
+@media(max-aspect-ratio: 11/10) {
+  #team .cast-stage {width:max(130vw,117svh);height:50%;bottom:26%;transform:translateX(calc(-50% + var(--pan))); transition:transform .65s cubic-bezier(.2,.75,.16,1)}
+  #team #cast-heading {top:max(110px,17%)}
+  #team .cast-label {grid-template-columns:44px 1fr 44px;top:78%}
+  #team .cast-label svg {width:25px}
+  #team .cast-text strong {font-size:clamp(26px,8vw,58px)}
+}
+@media(max-height:595px) {
+  #team #cast-heading {display:none}
+  #team .cast-stage {height:49%;bottom:25%}
+  #team .cast-label {top:77%;width:min(97%,610px)}
+  #team .cast-text strong {font-size:clamp(23px,6vh,34px);margin-bottom:4px}
+  #team .cast-text span {font-size:13px}
+}
+@media(prefers-reduced-motion:reduce) {
+  #team {height:auto}
+  #team .cast-stage,#team .cast-figure,#team .cast-light {transition:none}
+  #team .cast-text strong,#team .cast-text span {animation:none}
+}
+
+/* The two shoes land at different depths in the source frame. */
+#team .cast-actor:first-child .cast-figure::after {
+  content:"";position:absolute; inset:0;
+  background:radial-gradient(ellipse 14% 1.6% at 20% 96%,#090706 12%,transparent 90%),radial-gradient(ellipse 15% 1.7% at 64% 92%,#090706 12%,transparent 95%);
+  z-index:-1
+}
+#team .cast-actor:first-child::after {bottom:0;opacity:.42}

@@ -1,0 +1,209 @@
+html:has(#work-viewer[open]) { overflow:hidden }
+#work-viewer {
+  --wv-paper:#f8f1e5;
+  --wv-gold:#edbf79;
+  --wv-rule:#f8f1e538;
+  box-sizing:border-box;
+  position:fixed;
+  inset:0;
+  margin:0;
+  border:0;
+  padding:0;
+  max-width:none;
+  max-height:none;
+  width:100%;
+  height:100%;
+  height:100dvh;
+  overflow:auto;
+  overscroll-behavior:contain;
+  color:var(--wv-paper);
+  background:#100f0d;
+  font:400 16px/1.52 Montserrat,sans-serif;
+  text-align:left;
+  color-scheme:dark;
+}
+#work-viewer::backdrop { background:#100f0d }
+#work-viewer [hidden] { display:none!important }
+#work-viewer * { box-sizing:border-box }
+#work-viewer .wv-shell {
+  width:min(100%,2100px);
+  margin:auto;
+  min-height:100%;
+  display:flex;
+  flex-direction:column;
+  padding:max(10px,env(safe-area-inset-top)) max(4vw,env(safe-area-inset-right)) max(32px,env(safe-area-inset-bottom)) max(4vw,env(safe-area-inset-left));
+}
+#work-viewer :is(button,a,input):focus-visible {outline:2px solid var(--wv-gold);outline-offset:2px}
+#work-viewer :is(button,a) {
+  background:none;
+  padding:0;
+  margin:0;
+  border:0;
+  color:inherit;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  text-decoration:none;
+  touch-action:manipulation;
+  transition:background-color .18s,color .18s;
+}
+#work-viewer button {
+  min-width:44px;
+  width:44px;
+  height:44px;
+  border-radius:50%;
+}
+#work-viewer svg { display:block; flex:none }
+#work-viewer .wv-bar {
+  position:sticky;
+  top:0;
+  background:#100f0d;
+  z-index:3;
+  display:flex;
+  align-items:center;
+  gap:clamp(8px,3vw,64px);
+  padding-block:12px;
+  border-bottom:1px solid var(--wv-rule);
+}
+#work-viewer .wv-category {
+  color:var(--wv-gold);
+  margin-right:auto;
+  font-size:clamp(12px,1vw,14px);
+  font-weight:500;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+#work-viewer .wv-nav { display:flex;gap:10px;align-items:center }
+#work-viewer .wv-count, #work-viewer .wv-time {
+  font-variant-numeric:tabular-nums;
+  font-size:13px;
+  white-space:nowrap;
+}
+#work-viewer [data-wv=close] { border:1px solid var(--wv-rule) }
+#work-viewer .wv-layout {
+  flex:1;
+  display:grid;
+  grid-template-columns:minmax(0,2.2fr) minmax(290px,1fr);
+  align-items:center;
+  gap:clamp(36px,5vw,115px);
+  padding-top:clamp(24px,5vh,64px);
+}
+#work-viewer .wv-cinema { min-width:0 }
+#work-viewer .wv-stage { position:relative; display:grid; place-items:center }
+#work-viewer video {
+  display:block;
+  position:static;
+  width:100%;
+  max-width:calc(68dvh * var(--wv-aspect));
+  aspect-ratio:var(--wv-aspect);
+  object-fit:contain;
+  height:auto;
+  cursor:pointer;
+  background:#070706;
+}
+#work-viewer video:fullscreen {width:100%;height:100%;max-width:none;background:#000}
+#work-viewer .wv-notice {
+  position:absolute;
+  bottom:0;
+  max-width:100%;
+  font-size:13px;
+  padding:6px 10px;
+  background:#100f0dde;
+  text-align:center;
+  pointer-events:none;
+}
+#work-viewer .wv-notice:empty { display:none }
+#work-viewer [data-wv=resume] {
+  position:absolute;
+  width:clamp(52px,6vw,82px);
+  height:clamp(52px,6vw,82px);
+  color:#19160e;
+  background:var(--wv-paper);
+}
+#work-viewer :is([data-wv=resume],[data-wv=toggle]) svg path { fill:currentColor }
+#work-viewer .wv-controls {
+  display:flex;
+  gap:clamp(8px,1vw,24px);
+  align-items:center;
+  margin-top:10px;
+}
+#work-viewer input[type=range] {
+  flex:1;
+  min-width:0;
+  height:44px;
+  appearance:none;
+  margin:0;
+  background:linear-gradient(to right,var(--wv-gold) var(--wv-played),var(--wv-rule) var(--wv-played)) center / 100% 3px no-repeat;
+  border:none;
+  padding:0;
+  cursor:pointer;
+}
+#work-viewer input::-webkit-slider-thumb {
+  appearance:none;
+  background:var(--wv-gold);
+  width:11px;
+  height:11px;
+  border-radius:50%;
+}
+#work-viewer input::-moz-range-thumb { background:var(--wv-gold);border:0 }
+#work-viewer h2 {
+  font:700 clamp(40px,3.5vw,84px)/1 'Bebas Neue',sans-serif;
+  text-transform:uppercase;
+  margin:0;
+  text-wrap:balance;
+  overflow-wrap:anywhere;
+  color:var(--wv-paper);
+  letter-spacing:normal;
+}
+#work-viewer .wv-story {max-width:67ch}
+#work-viewer p {
+  font:400 clamp(16px,1.02vw,21px)/1.55 Montserrat,sans-serif;
+  margin:1em 0 0;
+  color:#e3dcd2;
+}
+#work-viewer .wv-info a {
+  margin-top:20px;
+  min-height:46px;
+  gap:12px;
+  font-weight:500;
+  color:var(--wv-gold);
+  border-bottom:1px solid currentColor;
+}
+#work-viewer.wv-reel .wv-layout {
+  grid-template-columns:100%;
+  justify-items:center;
+  gap:0;
+}
+#work-viewer.wv-reel .wv-cinema { width:min(100%,125dvh) }
+#work-viewer.wv-reel video {max-width:none}
+#work-viewer.wv-reel .wv-info { position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%) }
+#work-viewer.wv-reel .wv-info a { display:none }
+@media (hover:hover) {
+  #work-viewer button:hover {background:#ffffff15;color:var(--wv-gold)}
+  #work-viewer [data-wv=resume]:hover {background:var(--wv-gold);color:#19160e}
+  #work-viewer .wv-info a:hover {color:var(--wv-paper)}
+}
+@media(max-width:940px){
+  #work-viewer .wv-layout {grid-template-columns:100%;gap:24px;align-content:center}
+  #work-viewer .wv-cinema {width:min(100%,120dvh);margin:auto}
+  #work-viewer .wv-info {max-width:67ch;margin-inline:auto;width:100%}
+  #work-viewer .wv-nav { gap:4px }
+  #work-viewer .wv-category {letter-spacing:.025em}
+  #work-viewer .wv-time {font-size:12px}
+  #work-viewer .wv-controls {margin-top:5px}
+}
+@media(max-width:425px){
+  #work-viewer .wv-category {font:400 18px/1.12 'Bebas Neue',sans-serif}
+  #work-viewer .wv-count {font-size:12px}
+  #work-viewer .wv-bar { gap:8px }
+}
+@media(max-height:490px) and (orientation:landscape){
+  #work-viewer .wv-bar {position:static;padding-block:0}
+  #work-viewer .wv-layout {padding-top:12px;align-content:start}
+  #work-viewer .wv-cinema, #work-viewer.wv-reel .wv-cinema { width:min(100%,calc((100dvh - 156px)*1.7778)) }
+  #work-viewer video {max-width:calc((100dvh - 156px)*var(--wv-aspect))}
+}
+@media(prefers-reduced-motion:reduce){
+  #work-viewer :is(button,a) {transition:none}
+}

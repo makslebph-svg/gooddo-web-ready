@@ -87,7 +87,7 @@
     }
     if (available && !reel.hasAttribute('src')) {
       reel.preload = 'metadata';
-      reel.src = '../v61/assets/case-media/showreel-2025.mp4';
+      reel.src = '../assets/case-media/showreel-2025.mp4';
     }
   };
 

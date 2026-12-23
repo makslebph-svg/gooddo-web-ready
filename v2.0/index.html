@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GoodDo — видеопродакшен для event-индустрии</title>
+<meta name="description" content="Снимаем мероприятия, создаём экранный контент, 3D-графику и AI-видео. Посмотрите работы и познакомьтесь с командой GoodDo.">
+<meta name="theme-color" content="#191612">
+<link rel="icon" href="../assets/favicon-gd.png">
+<link rel="preload" as="font" crossorigin type="font/woff2" href="../assets/bebas-neue-bold.woff2">
+<link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="main.css"><link rel="stylesheet" href="viewer.css"><link rel="stylesheet" href="team.css">
+<script defer src="works.js"></script><script defer src="viewer.js"></script><script defer src="clients.js"></script><script defer src="team.js"></script><script defer src="main.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="arr" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+<symbol id="pdf" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M3 15v6h18v-6"/></symbol>
+<symbol id="tri" viewBox="0 0 24 24"><path d="M6 3v18l15-9Z" fill="currentColor" stroke="none"/></symbol>
+</defs></svg>
+<header id="bar">
+<a class="brand" href="#home" aria-label="GoodDo, на главную">GOODDO</a>
+<nav id="nav" aria-label="Разделы сайта"><a href="#about">О нас</a><button data-reel>Showreel</button><a href="#cases">Кейсы</a><a href="#clients">Клиенты</a><a href="#team">Команда</a><a href="#contacts">Контакты</a></nav>
+<div class="actions"><a href="../GoodDo_Presentation.pdf" download aria-label="Скачать презентацию"><svg><use href="#pdf"/></svg><span>Презентация</span></a><a class="estimate" href="#contacts">Рассчитать проект <svg class="ne"><use href="#arr"/></svg></a>
+<button id="burger" aria-label="Меню" aria-expanded="false" aria-controls="nav"><i></i><i></i></button></div>
+</header>
+<main>
+<section id="home" aria-label="Вход в галерею">
+<div class="cinema">
+<picture><source media="(max-aspect-ratio: 8/9)" srcset="assets/phone/000.webp"><img alt="" src="assets/flight/000.webp" fetchpriority="high"></picture>
+<canvas width="0" id="movie" aria-hidden="true"></canvas>
+<div class="shade"></div>
+<div class="intro">
+<h1>Видеопродакшен<br>для event-индустрии</h1>
+<button class="reel" data-reel aria-label="Смотреть Showreel"><span class="sun"><svg viewBox="0 0 160 160" class="dial" aria-hidden="true"></svg><svg class="play"><use href="#tri"/></svg></span><span>Showreel <small>01:10</small></span></button>
+</div>
+<div class="bottom"><a href="#about"><svg class="down"><use href="#arr"/></svg>Листайте вниз</a><div class="ticks"><i></i></div><span id="time">00:00:00</span></div>
+<div class="inside"><p>От экранного контента, <br>графики и AI-видео <br>до съёмок мероприятий</p><button data-reel><svg><use href="#tri"/></svg>Смотреть Showreel</button></div>
+</div>
+</section>
+<section class="paper" id="about">
+<div class="linehead"><h2>О нас</h2><a href="#cases">К работам <svg class="down"><use href="#arr"/></svg></a></div>
+<div class="statement"><p>Нам доверяют ведущие event-агентства, крупные бренды и банки России</p>
+<div class="facts"><p><b>13 лет</b>В ивенте и digital</p><p><b>1000+</b>Реализованных кейсов</p><p><b>95%</b>Клиентов приходят по рекомендации</p></div></div>
+</section>
+<section id="cases" aria-label="Кейсы">
+<div class="showroom">
+<div class="galleryHead"><h2>Кейсы</h2><div id="categories"></div><a href="#clients" aria-label="Пропустить галерею, к клиентам">Дальше <svg class="down"><use href="#arr"/></svg></a></div>
+<div id="rail" aria-label="Галерея работ"></div>
+<div class="galleryFoot"><button class="round prev" aria-label="Предыдущая работа"><svg><use href="#arr"/></svg></button>
+<div aria-live="polite"><span id="counter"></span><h3 id="title"></h3></div>
+<button class="round next" aria-label="Следующая работа"><svg><use href="#arr"/></svg></button></div>
+<div class="marks" aria-hidden="true"></div>
+</div></section>
+<section class="paper" id="clients"><div class="linehead"><h2>Клиенты</h2><span>Отзывы</span></div>
+<div class="quote"><blockquote></blockquote><div class="author"><img alt="" width="52" height="52"><div><b></b><span></span></div></div>
+<div class="controls"><button class="round prev" aria-label="Предыдущий отзыв"><svg><use href="#arr"/></svg></button><button class="round next" aria-label="Следующий отзыв"><svg><use href="#arr"/></svg></button></div></div>
+<div id="logos"></div></section>
+<section id="team"></section>
+<section id="contacts" class="paper">
+<div class="linehead"><h2>Контакты</h2><a href="#home">Наверх <svg class="up"><use href="#arr"/></svg></a></div>
+<div class="contactMain"><div><h3>Будем рады сделать<br>с вами классные проекты</h3>
+<address><a href="mailto:gooddoprod@gmail.com">gooddoprod@gmail.com</a><a href="tel:+79254082554">+7 (925) 408-25-54</a><a href="https://t.me/ramil_arifullov" target="_blank" rel="noopener">Telegram <svg class="ne"><use href="#arr"/></svg></a></address></div>
+<form method="post" action="mailto:gooddoprod@gmail.com"><input hidden name="website" autocomplete="off">
+<label>Имя<input name="name" required maxlength="100" autocomplete="name"></label>
+<label>Телефон<input type="tel" name="Phone" placeholder="+7" required autocomplete="tel"></label>
+<label>Почта<input name="email" type="email" autocomplete="email" maxlength="254"></label>
+<label class="consent"><input name="consent" type="checkbox" required value="yes"><span>Согласен на обработку персональных данных и ознакомился с <a href="privacy.html" target="_blank">политикой конфиденциальности</a></span></label>
+<button type="submit">Подготовить письмо <svg class="ne"><use href="#arr"/></svg></button><p role="status"></p></form></div>
+<footer><a href="#home" class="brand">GOODDO</a><p>Базируемся в Москве, выезжаем в другие города<br>Формируем локальные съёмочные команды под проект</p></footer>
+</section></main>
+</body></html>
+
+
