@@ -3,8 +3,8 @@
   "fps": 24,
   "duration": 53.458333333333336,
   "frames": 1283,
-  "desktop": "assets/route-v27/museum-route-desktop-team-v55.mp4",
-  "mobile": "assets/route-v27/museum-route-mobile-team-v55.mp4",
+  "desktop": "../assets/route-v27/museum-route-desktop-team-v55.mp4",
+  "mobile": "../assets/route-v27/museum-route-mobile-team-v55.mp4",
   "showreelTime": 8.291666666666668,
   "clips": [
     {

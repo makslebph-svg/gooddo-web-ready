@@ -79,7 +79,7 @@ const connection = navigator.connection;
 const lightweightRoute = connection?.saveData || ['slow-2g','2g','3g'].includes(connection?.effectiveType);
 const routeMedia = window.GOODDO_ROUTE_MEDIA;
 const normalSource = matchMedia('(max-width:760px)').matches ? routeMedia.mobile : routeMedia.desktop;
-film.src = lightweightRoute ? 'assets/route-v27/route-lite-v56.mp4' : normalSource;
+film.src = lightweightRoute ? '../assets/route-v27/route-lite-v56.mp4' : normalSource;
 film.muted=true;
 
 const menuFlightData=window.GOODDO_MENU_FLIGHT;
