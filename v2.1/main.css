@@ -132,10 +132,12 @@ h1{font-size:min(9vw,16svh);color:#f7f5eb;text-shadow:0 2px 24px rgba(0,0,0,.28)
   color:var(--paper);
   overflow:hidden;
   overflow:clip;
+  contain:layout style;
 }
 .showroom{
   min-height:100vh;min-height:100svh;
   display:grid;
+  grid-template-columns:minmax(0,1fr);
   grid-template-rows:auto minmax(380px,1fr) auto auto;
   padding:calc(var(--head) + 2.4svh) 0 4.5svh;
   position:relative;
@@ -190,6 +192,8 @@ h1{font-size:min(9vw,16svh);color:#f7f5eb;text-shadow:0 2px 24px rgba(0,0,0,.28)
 #rail{
   position:relative;
   min-height:clamp(340px,52svh,560px);
+  overflow:hidden;
+  contain:layout style;
   touch-action:pan-y pinch-zoom;
   user-select:none;
   cursor:grab;
@@ -310,14 +314,15 @@ h1{font-size:min(9vw,16svh);color:#f7f5eb;text-shadow:0 2px 24px rgba(0,0,0,.28)
   display:flex;align-items:center;justify-content:center;gap:28px;
   padding:0 var(--pad);
 }
-.galleryMeta{text-align:center;width:min(58vw,860px)}
+.galleryMeta{text-align:center;width:min(58vw,860px);min-width:0}
 .galleryMetaTop{
-  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  display:flex;align-items:center;justify-content:center;gap:10px;
   font-size:12px;letter-spacing:.12em;text-transform:uppercase;
   color:var(--accent);font-variant-numeric:tabular-nums;
+  white-space:nowrap;overflow:hidden;
 }
-.metaDot{opacity:.45}
-#format{color:rgba(239,237,222,.68)}
+.metaDot{opacity:.45;flex:none}
+#format{color:rgba(239,237,222,.68);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #title{
   font-family:var(--font-display);
   font-weight:700;
@@ -326,7 +331,10 @@ h1{font-size:min(9vw,16svh);color:#f7f5eb;text-shadow:0 2px 24px rgba(0,0,0,.28)
   letter-spacing:.015em;
   text-transform:uppercase;
   margin-top:8px;
-  min-height:1.2em;
+  height:2.2em;
+  display:grid;
+  align-content:center;
+  overflow:hidden;
   color:#f7f5eb;
   text-wrap:balance;
 }
@@ -392,7 +400,7 @@ h1{font-size:min(9vw,16svh);color:#f7f5eb;text-shadow:0 2px 24px rgba(0,0,0,.28)
 .quote blockquote{
   font:400 clamp(20px,2.05vw,36px)/1.38 Montserrat,sans-serif;
   letter-spacing:-.01em;
-  min-height:4.4em;
+  min-height:6em;
   max-width:42ch;
   color:var(--ink);
   text-wrap:pretty;
@@ -581,14 +589,14 @@ footer p{font-size:13px;line-height:1.55;text-align:right;color:var(--ink-soft)}
   .exhibit .cardTag{display:none}
   .round{width:44px;height:44px}
   .galleryFoot{gap:12px;justify-content:space-between}
-  .galleryMeta{width:auto;flex:1}
-  #title{font-size:clamp(22px,6vw,32px);min-height:2.1em}
-  .galleryMetaTop{font-size:11px;flex-wrap:wrap;gap:6px}
+  .galleryMeta{width:auto;flex:1;min-width:0}
+  #title{font-size:clamp(20px,5.6vw,30px);height:2.35em}
+  .galleryMetaTop{font-size:11px;gap:6px}
   .marks{margin-top:0}
 
   .patronsHead p{margin-top:12px;font-size:14px}
   .guestbook{margin-top:24px;padding:22px 18px}
-  .quote blockquote{font-size:clamp(18px,4.8vw,24px);min-height:0}
+  .quote blockquote{font-size:clamp(18px,4.6vw,23px);min-height:7.6em}
   .quoteFoot{flex-direction:column;align-items:flex-start;gap:16px}
   .patronsWall{margin-top:32px}
   #logos{grid-template-columns:repeat(2,1fr)}

@@ -153,6 +153,7 @@ function makeCard(work,localIdx){
   const img=art.querySelector('img'),echo=art.querySelector('.echo')
   img.src=work.poster
   img.onload=()=>{echo.style.backgroundImage='url("'+work.poster+'")'}
+  art.addEventListener('mousedown',e=>e.preventDefault())
   art.onclick=()=>{
     if(dragged)return
     if(localIdx===selectedIdx){
@@ -347,8 +348,26 @@ function tickShelf(now){
   if(moving)startShelfLoop()
 }
 
-// Drag / Swipe on 3D rack
-let pointer=null,dragged=false
+// Drag / Swipe on 3D rack (axis-locked to eliminate vertical page jitter)
+let pointer=null,dragged=false,touchAxis=null,touchStartX=0,touchStartY=0
+rail.addEventListener('touchstart',e=>{
+  if(e.touches.length!==1)return
+  touchAxis=null
+  touchStartX=e.touches[0].clientX
+  touchStartY=e.touches[0].clientY
+},{passive:true})
+rail.addEventListener('touchmove',e=>{
+  if(e.touches.length!==1)return
+  const dx=e.touches[0].clientX-touchStartX
+  const dy=e.touches[0].clientY-touchStartY
+  if(!touchAxis&&(Math.abs(dx)>6||Math.abs(dy)>6)){
+    touchAxis=Math.abs(dx)>=Math.abs(dy)?'x':'y'
+  }
+  if(touchAxis==='x')e.preventDefault()
+},{passive:false})
+rail.addEventListener('touchend',()=>{touchAxis=null},{passive:true})
+rail.addEventListener('touchcancel',()=>{touchAxis=null},{passive:true})
+
 rail.addEventListener('pointerdown',e=>{
   dragged=false
   pointer={x:e.clientX,y:e.clientY,origin:shelfX,id:e.pointerId}
@@ -356,7 +375,8 @@ rail.addEventListener('pointerdown',e=>{
 rail.addEventListener('pointermove',e=>{
   if(!pointer||e.pointerId!==pointer.id)return
   const dx=e.clientX-pointer.x
-  if(!dragged&&(Math.abs(dx)<8||Math.abs(dx)<Math.abs(e.clientY-pointer.y)))return
+  const dy=e.clientY-pointer.y
+  if(!dragged&&(Math.abs(dx)<8||Math.abs(dx)<Math.abs(dy)*1.05))return
   if(!dragged)rail.setPointerCapture(e.pointerId)
   dragged=true
   const max=activeGroup.works.length-1
@@ -377,17 +397,26 @@ addEventListener('pointerup',dropPointer)
 addEventListener('pointercancel',()=>{pointer=null;goToCard(selectedIdx)})
 rail.addEventListener('click',e=>{if(e.detail===0)dragged=false},true)
 
-// Horizontal trackpad wheel only — vertical scroll passes straight through!
-let wheelLock=0
+// Horizontal trackpad wheel only — suppress diagonal vertical jitter during horizontal swipe
+let wheelLock=0,horizGestureUntil=0
 wall.addEventListener('wheel',e=>{
-  if(e.ctrlKey||Math.abs(e.deltaX)<=Math.abs(e.deltaY)*1.15)return
-  if((selectedIdx<=0&&e.deltaX<0)||(selectedIdx>=activeGroup.works.length-1&&e.deltaX>0))return
-  e.preventDefault()
+  if(e.ctrlKey)return
   const now=performance.now()
-  if(now-wheelLock<220)return
+  const ax=Math.abs(e.deltaX),ay=Math.abs(e.deltaY)
+  const isHoriz=ax>4&&(ax>=ay*0.8||now<horizGestureUntil)
+  if(!isHoriz)return
+  horizGestureUntil=now+300
+  e.preventDefault()
+  if((selectedIdx<=0&&e.deltaX<0)||(selectedIdx>=activeGroup.works.length-1&&e.deltaX>0))return
+  if(now-wheelLock<240)return
   wheelLock=now
   goToCard(selectedIdx+Math.sign(e.deltaX))
 },{passive:false})
+
+window.syncShelfToWork=globalIndex=>{
+  const local=activeGroup.works.findIndex(w=>w.globalIndex===globalIndex)
+  if(local>=0&&local!==selectedIdx)goToCard(local,false)
+}
 
 addEventListener('keydown',e=>{
   if($('dialog[open]')||e.altKey||e.ctrlKey||!['ArrowLeft','ArrowRight'].includes(e.key))return
@@ -504,7 +533,7 @@ addEventListener('resize',measure)
 addEventListener('scroll',queue,{passive:true})
 mobile.addEventListener('change',resetHero)
 reduce.addEventListener('change',()=>{resetHero();measure();startShelfLoop()})
-new ResizeObserver(measure).observe(document.body)
+document.fonts?.ready.then(measure)
 
 // Smooth fly-in on clicking "Листайте вниз"
 let trip=0

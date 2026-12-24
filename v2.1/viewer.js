@@ -152,6 +152,7 @@
     if (!isReel && activeList) {
       const pos = activeList.indexOf(index);
       $('.wv-count').textContent = 'ЭКСПОНАТ ' + pad(pos + 1) + ' / ' + pad(activeList.length);
+      window.syncShelfToWork?.(index);
     } else {
       $('.wv-count').textContent = 'SHOWREEL';
     }
@@ -184,6 +185,7 @@
   }
 
   control('close').onclick = close;
+  dialog.addEventListener('click', e => { if (e.target === dialog) close(); });
   control('prev').onclick = () => adjacent(-1);
   control('next').onclick = () => adjacent(1);
   control('sound').onclick = () => {

@@ -115,7 +115,7 @@
 #team .cast-label button { height:48px; display:grid; place-items:center; color:#d6cbb8; transition:color .2s }
 #team .cast-label button:hover { color:#fff }
 #team .cast-label svg { width:30px; fill:none; stroke:currentColor; stroke-width:1.4 }
-#team .cast-text { text-align:center; line-height:1.35; text-wrap:balance }
+#team .cast-text { text-align:center; line-height:1.35; text-wrap:balance; min-height:calc(clamp(34px,min(4.6vw,6.4vh),76px) + 42px) }
 #team .cast-text strong {
   font:700 clamp(34px,min(4.6vw,6.4vh),76px)/1 "Bebas Neue",sans-serif;
   letter-spacing:.02em;
@@ -150,6 +150,7 @@
   #team .cast-footer { bottom:18px; gap:10px }
   #team .cast-label { grid-template-columns:40px 1fr 40px }
   #team .cast-label svg { width:24px }
+  #team .cast-text { min-height:104px }
   #team .cast-text strong { font-size:clamp(26px,7.5vw,50px) }
   #team .cast-dots { gap:5px; flex-wrap:nowrap }
   #team .cast-dots button { padding:5px 9px; font-size:10px; white-space:nowrap }
