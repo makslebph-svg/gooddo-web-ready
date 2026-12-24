@@ -1,0 +1,174 @@
+#team {
+  background:#111110;
+  color:#efedde;
+  position:relative;
+  font-family:Montserrat,sans-serif;
+}
+#team .cast-scene {
+  position:relative;
+  height:100vh;
+  height:100svh;
+  min-height:640px;
+  max-height:980px;
+  overflow:hidden;
+  overflow:clip;
+  isolation:isolate;
+}
+#team .cast-room {
+  position:absolute; inset:-2%; z-index:-2;
+  background:center 58% / cover url("../v2.0/assets/people/room.webp");
+  filter:sepia(.16) saturate(.45) brightness(.64) blur(1px);
+  transform:scale(1.03);
+}
+#team .cast-scene::before {
+  content:""; position:absolute; inset:0; z-index:-1;
+  background:
+    linear-gradient(180deg,#0c0c0b 0%,rgba(14,14,13,.82) 18%,rgba(17,17,16,.44) 48%,rgba(18,17,15,.58) 65%,rgba(12,12,11,.94) 82%,#0c0c0b 100%),
+    radial-gradient(ellipse at 50% 55%,transparent 18%,rgba(12,12,11,.82) 84%);
+}
+#team .cast-head {
+  position:absolute;
+  top:calc(var(--head, 80px) + 28px);
+  left:0; right:0;
+  text-align:center;
+  display:grid;
+  gap:6px;
+}
+#team #cast-heading {
+  margin:0;
+  font-family:Montserrat,sans-serif;
+  font-size:clamp(12px,.95vw,14px);
+  line-height:1.3;
+  font-weight:500;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:#d6cbb8;
+}
+#team .cast-hint {
+  font-size:12px;
+  color:rgba(239,237,222,.5);
+}
+#team .cast-stage {
+  position:absolute; left:50%; bottom:25%; height:50%; width:min(92vw,142vh);
+  transform-origin:50% 90%;
+  transform:translateX(-50%);
+  display:flex;
+}
+#team button {
+  box-sizing:border-box; appearance:none; background:none; padding:0; margin:0;
+  border:0; color:inherit; cursor:pointer; touch-action:manipulation; border-radius:0;
+}
+#team button:focus-visible { outline:2px solid #e8dfd0; outline-offset:3px }
+#team .cast-actor {
+  position:relative; width:25%; height:100%; display:block; flex:none;
+}
+#team .cast-actor * { pointer-events:none }
+#team .cast-figure {
+  display:block; position:absolute; bottom:0; left:50%; height:100%; width:100%;
+  transform-origin:50% 97%; transform:translateX(-50%) scale(.93);
+  filter:brightness(.055) saturate(.1) drop-shadow(1px -1px 1px rgba(239,237,222,.2));
+  transition:filter .5s,transform .6s cubic-bezier(.2,.75,.16,1);
+}
+#team .cast-actor:nth-child(2) .cast-figure { height:74% }
+#team .cast-actor:nth-child(3) .cast-figure { height:96% }
+#team .cast-actor:nth-child(4) .cast-figure { height:102% }
+#team .cast-figure img {
+  display:block; margin:auto; width:100%; height:100%; object-fit:contain; object-position:center bottom;
+  -webkit-mask:var(--matte) center bottom / contain no-repeat;
+  mask:var(--matte) center bottom / contain no-repeat;
+}
+#team .cast-light { position:absolute; inset:-58% -35% -14%; opacity:0; transition:opacity .55s; filter:blur(14px) }
+#team .cast-light::before {
+  content:""; position:absolute; inset:0;
+  background:linear-gradient(rgba(246,244,233,.02),rgba(232,223,208,.42) 50%,rgba(214,203,184,.22) 74%,rgba(214,203,184,.04));
+  clip-path:polygon(44% 0,56% 0,93% 94%,7% 94%);
+}
+#team .cast-light::after {
+  content:""; position:absolute; inset:84% 0 0;
+  background:radial-gradient(ellipse,rgba(239,237,222,.56) 4%,rgba(214,203,184,.22) 38%,transparent 70%);
+}
+#team .cast-actor::after {
+  content:""; position:absolute; bottom:-1%; left:10%; width:80%; height:8%;
+  background:radial-gradient(ellipse,rgba(10,10,9,.85) 5%,transparent 70%); pointer-events:none;
+}
+#team .cast-actor[aria-pressed=true] .cast-figure {
+  transform:translateX(-50%) scale(1);
+  filter:brightness(.97) saturate(.88) drop-shadow(0 -1px 4px rgba(239,237,222,.22));
+}
+#team .cast-actor[aria-pressed=true] .cast-light { opacity:1 }
+@media(hover:hover){
+  #team .cast-actor[aria-pressed=false]:hover .cast-light { opacity:.3 }
+  #team .cast-actor[aria-pressed=false]:hover .cast-figure { filter:brightness(.26) saturate(.3) }
+}
+
+#team .cast-footer {
+  position:absolute;
+  top:77%; left:50%; transform:translateX(-50%);
+  width:min(94%,740px);
+  display:grid;
+  gap:16px;
+  justify-items:center;
+}
+#team .cast-label {
+  display:grid; grid-template-columns:52px 1fr 52px; align-items:center; width:100%;
+}
+#team .cast-label button { height:48px; display:grid; place-items:center; color:#d6cbb8; transition:color .2s }
+#team .cast-label button:hover { color:#fff }
+#team .cast-label svg { width:30px; fill:none; stroke:currentColor; stroke-width:1.4 }
+#team .cast-text { text-align:center; line-height:1.35; text-wrap:balance }
+#team .cast-text strong {
+  font:700 clamp(34px,min(4.6vw,6.4vh),76px)/1 "Bebas Neue",sans-serif;
+  letter-spacing:.02em;
+  display:block; margin-bottom:6px; animation:cast-rise .38s ease-out both;
+  color:#f6f4e9;
+}
+#team .cast-text span {
+  display:block; font-size:clamp(13px,1vw,17px); color:rgba(239,237,222,.78);
+  animation:cast-rise .42s .04s ease-out both;
+}
+#team .cast-dots {
+  display:flex; gap:8px; flex-wrap:wrap; justify-content:center;
+}
+#team .cast-dots button {
+  padding:6px 14px;
+  border-radius:999px;
+  border:1px solid rgba(239,237,222,.22);
+  font-size:11px; font-weight:500; letter-spacing:.08em; text-transform:uppercase;
+  color:rgba(239,237,222,.66);
+  transition:background-color .2s,color .2s,border-color .2s;
+}
+#team .cast-dots button[aria-selected="true"] {
+  background:#efedde; color:#141413; border-color:#efedde;
+}
+
+@keyframes cast-rise { from { opacity:0; transform:translateY(6px) } to { opacity:1; transform:none } }
+
+@media(max-aspect-ratio: 11/10) {
+  #team .cast-scene { height:88svh; min-height:600px; max-height:820px }
+  #team .cast-stage { width:max(130vw,110svh); height:46%; bottom:27%; transform:translateX(calc(-50% + var(--pan))); transition:transform .6s cubic-bezier(.2,.75,.16,1) }
+  #team .cast-head { top:calc(var(--head, 68px) + 18px) }
+  #team .cast-footer { top:74%; gap:12px }
+  #team .cast-label { grid-template-columns:44px 1fr 44px }
+  #team .cast-label svg { width:24px }
+  #team .cast-text strong { font-size:clamp(28px,8vw,50px) }
+  #team .cast-dots button { padding:5px 10px; font-size:10px }
+}
+@media(max-height:595px) {
+  #team .cast-head { display:none }
+  #team .cast-stage { height:48%; bottom:26% }
+  #team .cast-footer { top:75%; width:min(96%,610px); gap:8px }
+  #team .cast-text strong { font-size:clamp(24px,5.8vh,34px); margin-bottom:4px }
+  #team .cast-text span { font-size:13px }
+}
+@media(prefers-reduced-motion:reduce) {
+  #team .cast-stage,#team .cast-figure,#team .cast-light { transition:none }
+  #team .cast-text strong,#team .cast-text span { animation:none }
+}
+
+/* The two shoes land at different depths in the source frame. */
+#team .cast-actor:first-child .cast-figure::after {
+  content:""; position:absolute; inset:0;
+  background:radial-gradient(ellipse 14% 1.6% at 20% 96%,#0b0b0a 12%,transparent 90%),radial-gradient(ellipse 15% 1.7% at 64% 92%,#0b0b0a 12%,transparent 95%);
+  z-index:-1
+}
+#team .cast-actor:first-child::after { bottom:0; opacity:.42 }
