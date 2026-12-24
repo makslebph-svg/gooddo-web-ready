@@ -103,10 +103,10 @@
 
 #team .cast-footer {
   position:absolute;
-  top:77%; left:50%; transform:translateX(-50%);
+  bottom:clamp(18px,3.2svh,36px); left:50%; transform:translateX(-50%);
   width:min(94%,740px);
   display:grid;
-  gap:16px;
+  gap:14px;
   justify-items:center;
 }
 #team .cast-label {
@@ -144,21 +144,29 @@
 @keyframes cast-rise { from { opacity:0; transform:translateY(6px) } to { opacity:1; transform:none } }
 
 @media(max-aspect-ratio: 11/10) {
-  #team .cast-scene { height:88svh; min-height:600px; max-height:820px }
-  #team .cast-stage { width:max(130vw,110svh); height:46%; bottom:27%; transform:translateX(calc(-50% + var(--pan))); transition:transform .6s cubic-bezier(.2,.75,.16,1) }
-  #team .cast-head { top:calc(var(--head, 68px) + 18px) }
-  #team .cast-footer { top:74%; gap:12px }
-  #team .cast-label { grid-template-columns:44px 1fr 44px }
+  #team .cast-scene { height:88svh; min-height:560px; max-height:820px }
+  #team .cast-stage { width:max(130vw,106svh); height:44%; bottom:30%; transform:translateX(calc(-50% + var(--pan))); transition:transform .6s cubic-bezier(.2,.75,.16,1) }
+  #team .cast-head { top:calc(var(--head, 68px) + 16px) }
+  #team .cast-footer { bottom:18px; gap:10px }
+  #team .cast-label { grid-template-columns:40px 1fr 40px }
   #team .cast-label svg { width:24px }
-  #team .cast-text strong { font-size:clamp(28px,8vw,50px) }
-  #team .cast-dots button { padding:5px 10px; font-size:10px }
+  #team .cast-text strong { font-size:clamp(26px,7.5vw,50px) }
+  #team .cast-dots { gap:5px; flex-wrap:nowrap }
+  #team .cast-dots button { padding:5px 9px; font-size:10px; white-space:nowrap }
+}
+@media(max-width:360px) {
+  #team .cast-dots { gap:4px }
+  #team .cast-dots button { padding:4px 7px; font-size:9px; letter-spacing:.05em }
 }
 @media(max-height:595px) {
+  #team .cast-scene { height:100svh; min-height:350px; max-height:none }
   #team .cast-head { display:none }
-  #team .cast-stage { height:48%; bottom:26% }
-  #team .cast-footer { top:75%; width:min(96%,610px); gap:8px }
-  #team .cast-text strong { font-size:clamp(24px,5.8vh,34px); margin-bottom:4px }
-  #team .cast-text span { font-size:13px }
+  #team .cast-stage { height:50%; bottom:29% }
+  #team .cast-footer { bottom:10px; width:min(96%,610px); gap:6px }
+  #team .cast-label button { height:34px }
+  #team .cast-text strong { font-size:clamp(22px,6vh,34px); margin-bottom:2px }
+  #team .cast-text span { font-size:12px }
+  #team .cast-dots button { padding:4px 10px; font-size:10px }
 }
 @media(prefers-reduced-motion:reduce) {
   #team .cast-stage,#team .cast-figure,#team .cast-light { transition:none }

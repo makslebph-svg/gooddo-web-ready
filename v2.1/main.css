@@ -607,8 +607,17 @@ footer p{font-size:13px;line-height:1.55;text-align:right;color:var(--ink-soft)}
   .intro,.inside{bottom:17svh;flex-direction:row;align-items:end}
   .intro h1,.inside p{font-size:13.5svh}
   .bottom{bottom:1.5svh}
-  .showroom{min-height:100svh;padding-top:var(--head);padding-bottom:16px}
-  #rail{--art:min(52vw,68svh);min-height:220px}
+  .showroom{min-height:100svh;padding-top:calc(var(--head) + 6px);padding-bottom:10px;grid-template-rows:auto 1fr auto;gap:4px}
+  .galleryHead{gap:10px}
+  .galleryHead h2{font-size:28px}
+  #categories{flex-wrap:nowrap;gap:4px}
+  #categories button{padding:5px 10px;font-size:11px;white-space:nowrap}
+  #rail{--art:min(38vw,56svh);min-height:165px}
+  .galleryFoot{gap:16px}
+  .round{width:38px;height:38px}
+  #title{font-size:20px;margin-top:2px;min-height:1em}
+  .galleryMetaTop{font-size:10px}
+  .marks{display:none}
 }
 
 @media(prefers-reduced-motion:reduce){
