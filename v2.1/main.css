@@ -64,7 +64,9 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
   background:#121110;
 }
 .cinema :is(picture,img,canvas,.shade){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.cinema canvas{transform:translateZ(0);will-change:transform}
 .cinema canvas[width="0"]{display:none}
+.cinema picture.hidden{display:none}
 .shade{
   background:linear-gradient(0deg,rgba(16,15,13,.84),rgba(18,17,15,.42) 34%,rgba(18,17,15,.08) 72%);
   will-change:opacity;

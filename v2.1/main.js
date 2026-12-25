@@ -10,19 +10,47 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)})
 all('[data-reel]').forEach(b=>b.onclick=()=>window.openWork(-1))
 $('.dial').innerHTML=Array.from({length:100},(_,i)=>'<path transform="rotate('+i*3.6+' 80 80)" d="M80 1V'+(i%5===0?24:15)+'"/>').join('')
 
-/* ===== HERO SCROLL CINEMA (Mobile-optimized) ===== */
-const home=$('#home'),stage=$('.cinema'),canvas=$('#movie'),poster=$('#poster')
+/* ===== HERO SCROLL CINEMA (60fps inertial lerp + 3-pass progressive stride) ===== */
+const home=$('#home'),stage=$('.cinema'),canvas=$('#movie'),poster=$('#poster'),posterPic=poster?.parentElement
 const ctx=canvas.getContext('2d',{alpha:false})
 const introEl=$('.intro'),insideEl=$('.inside'),shadeEl=$('.shade'),tickFill=$('.ticks i'),timeEl=$('#time')
 const mobile=matchMedia('(max-aspect-ratio: 8/9)')
 let target=0,last=-1,dir=1,epoch=0,decoding=0,loading=0,flight=1,anchors=[]
+let rawP=0,smoothP=0,scrollingUntil=0
 const frames=new Map(),blobs=new Map(),requests=new Set(),decodes=new Set(),errors=new Set()
+
+// Precomputed 3-pass stride order for instant full-route coverage: stride 4 -> stride 2 -> stride 1
+const strideOrder=[]
+for(let i=0;i<=130;i+=4)strideOrder.push(i)
+if(!strideOrder.includes(130))strideOrder.push(130)
+for(let i=2;i<=130;i+=4)strideOrder.push(i)
+for(let i=1;i<=130;i+=2)strideOrder.push(i)
+
+function decodeSize(){
+  if(mobile.matches){
+    const w=Math.min(800,Math.max(480,Math.round(innerWidth*Math.min(devicePixelRatio||1,1.6))))
+    return {resizeWidth:w,resizeHeight:Math.round(w*9/8),resizeQuality:'medium'}
+  }
+  const w=Math.min(1920,Math.max(960,Math.round(innerWidth*Math.min(devicePixelRatio||1,1.25))))
+  return {resizeWidth:w,resizeHeight:Math.round(w*9/16),resizeQuality:'medium'}
+}
+
+function drawFrame(img,idx){
+  if(canvas.width!==img.width||canvas.height!==img.height){
+    canvas.width=img.width;canvas.height=img.height
+  }
+  ctx.drawImage(img,0,0)
+  last=idx
+  if(posterPic&&!posterPic.classList.contains('hidden'))posterPic.classList.add('hidden')
+}
 
 function primePoster(){
   if(!poster||!poster.complete||!poster.naturalWidth||last>=0)return
-  if(canvas.width!==poster.naturalWidth){canvas.width=poster.naturalWidth;canvas.height=poster.naturalHeight}
-  ctx.drawImage(poster,0,0)
+  const sz=decodeSize()
+  canvas.width=sz.resizeWidth;canvas.height=sz.resizeHeight
+  ctx.drawImage(poster,0,0,canvas.width,canvas.height)
   last=0
+  if(posterPic)posterPic.classList.add('hidden')
 }
 if(poster){
   if(poster.complete)primePoster()
@@ -42,10 +70,7 @@ function paint(){
   const best=findNearest(target)
   if(best===undefined||best===last)return
   if(last>=0&&Math.abs(target-best)>Math.abs(target-last))return
-  const img=frames.get(best)
-  if(canvas.width!==img.width){canvas.width=img.width;canvas.height=img.height}
-  ctx.drawImage(img,0,0)
-  last=best
+  drawFrame(frames.get(best),best)
 }
 
 let warmScheduled=false
@@ -58,9 +83,12 @@ function warm(){
   if(reduce.matches)return
   const e=epoch
   const isMob=mobile.matches
-  const win=isMob?26:34
-  const maxDecode=isMob?2:3
-  const maxFetch=isMob?4:6
+  const activeScroll=performance.now()<scrollingUntil
+  const win=isMob?44:52
+  const maxDecode=activeScroll?1:(isMob?2:3)
+  const maxFetch=isMob?8:10
+
+  // Priority decode list: immediate neighborhood first, then Pass-1 keyframes (every 4th frame)
   const near=[]
   for(let n=0;n<win;n++){
     const f=target+dir*n
@@ -71,18 +99,27 @@ function warm(){
     }
   }
   const nearSet=new Set(near)
-  if(frames.size>win+6){
+  // Evict only non-keyframe frames outside the sliding window to keep VRAM safe while preserving instant full-route scrubbing
+  const maxCache=isMob?76:88
+  if(frames.size>maxCache){
     for(const [i,img] of frames){
-      if(!nearSet.has(i)&&i!==last&&i>12){img.close?.();frames.delete(i)}
+      if(frames.size<=maxCache)break
+      if(!nearSet.has(i)&&i!==last&&i%4!==0){img.close?.();frames.delete(i)}
     }
   }
-  for(const i of near){
+
+  const decodeQueue=near.concat(strideOrder.slice(0,34))
+  const opts=decodeSize()
+  for(const i of decodeQueue){
     if(decoding>=maxDecode)break
     if(!blobs.has(i)||decodes.has(i)||frames.has(i)||errors.has(i))continue
     decoding++;decodes.add(i)
     const decode=async()=>{
       const blob=blobs.get(i)
-      if(window.createImageBitmap){try{return await createImageBitmap(blob)}catch{}}
+      if(window.createImageBitmap){
+        try{return await createImageBitmap(blob,opts)}catch{}
+        try{return await createImageBitmap(blob)}catch{}
+      }
       const img=new Image();img.src=URL.createObjectURL(blob)
       try{await img.decode();return img}finally{URL.revokeObjectURL(img.src)}
     }
@@ -91,24 +128,32 @@ function warm(){
       frames.set(i,img);paint()
     }).catch(()=>{if(e===epoch)errors.add(i)}).finally(()=>{decoding--;decodes.delete(i);scheduleWarm()})
   }
+
+  // Priority fetch list: immediate 10 frames ahead of target, then 3-pass stride order
   const folder=isMob?'phone/':'flight/'
-  for(let n=0;n<=130&&loading<maxFetch;n++){
-    for(const i of (n?[target+dir*n,target-dir*n]:[target])){
-      if(loading>=maxFetch)break
-      if(i<0||i>130||blobs.has(i)||requests.has(i)||errors.has(i))continue
-      if(navigator.connection?.saveData&&Math.abs(target-i)>14)continue
-      requests.add(i);loading++
-      fetch('../v2.0/assets/'+folder+String(i).padStart(3,'0')+'.webp')
-        .then(r=>{if(!r.ok)throw Error();return r.blob()})
-        .then(b=>{if(e===epoch)blobs.set(i,b)})
-        .catch(()=>{if(e===epoch)errors.add(i)})
-        .finally(()=>{loading--;requests.delete(i);scheduleWarm()})
-    }
+  const fetchQueue=[]
+  for(let n=0;n<=10;n++){
+    const f=target+dir*n
+    if(f>=0&&f<=130)fetchQueue.push(f)
+  }
+  for(const i of strideOrder)fetchQueue.push(i)
+
+  for(const i of fetchQueue){
+    if(loading>=maxFetch)break
+    if(blobs.has(i)||requests.has(i)||errors.has(i))continue
+    if(navigator.connection?.saveData&&Math.abs(target-i)>16&&i%4!==0)continue
+    requests.add(i);loading++
+    fetch('../v2.0/assets/'+folder+String(i).padStart(3,'0')+'.webp')
+      .then(r=>{if(!r.ok)throw Error();return r.blob()})
+      .then(b=>{if(e===epoch)blobs.set(i,b)})
+      .catch(()=>{if(e===epoch)errors.add(i)})
+      .finally(()=>{loading--;requests.delete(i);scheduleWarm()})
   }
 }
 function resetHero(){
   epoch++;last=-1
   frames.forEach(b=>b.close?.());frames.clear();blobs.clear();errors.clear()
+  if(posterPic)posterPic.classList.remove('hidden')
   canvas.width=0;primePoster();warm();queue()
 }
 
@@ -440,11 +485,24 @@ function measure(){
 }
 
 let raf=0,lastTimeText='',lastIntroInert=false,lastInsideInert=true
-function queue(){if(!raf)raf=requestAnimationFrame(update)}
+function queue(){
+  scrollingUntil=performance.now()+140
+  if(!raf)raf=requestAnimationFrame(update)
+}
 function update(){
   raf=0
   const y=scrollY
-  const p=reduce.matches?0:clamp(y/flight,0,1)
+  rawP=reduce.matches?0:clamp(y/flight,0,1)
+  if(reduce.matches||Math.abs(rawP-smoothP)>0.38){
+    smoothP=rawP
+  }else if(Math.abs(rawP-smoothP)>0.0005){
+    smoothP+=(rawP-smoothP)*0.24
+    raf=requestAnimationFrame(update)
+  }else{
+    smoothP=rawP
+  }
+
+  const p=smoothP
   const n=Math.round(130*p)
   if(n!==target){
     dir=Math.sign(n-target)||1
