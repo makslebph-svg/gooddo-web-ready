@@ -1,0 +1,1 @@
+{"name":"gooddo-web","private":true,"engines":{"node":">=24"},"scripts":{"start":"node serve.mjs"},"dependencies":{"nodemailer":"^10.6.6"}}

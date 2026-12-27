@@ -1,0 +1,19 @@
+@media (prefers-reduced-motion: no-preference) {
+  #journey:not(.is-menu-flying) #clients-scene[aria-hidden="false"] :is(.clients-heading, .client-review, .review-navigation, .client-logo-strip, .clients-end),
+  #journey:not(.is-menu-flying) #final-scene[aria-hidden="false"] .final-project > * {
+    animation: hall-content-enter 480ms cubic-bezier(.2, .7, .2, 1) var(--entrance-delay, 0ms) backwards;
+  }
+
+  .client-review { --entrance-delay: 90ms; }
+  .client-review[data-position="previous"] { --entrance-delay: 170ms; }
+  .client-review[data-position="next"] { --entrance-delay: 260ms; }
+  .review-navigation, .final-project .gooddo-form-record { --entrance-delay: 120ms; }
+  .client-logo-strip, .clients-end, .final-project-bottom {
+    --entrance-delay: 200ms;
+    --entrance-distance: 18px;
+  }
+
+  @keyframes hall-content-enter {
+    from { opacity: 0; translate: 0 var(--entrance-distance, 9px); }
+  }
+}
