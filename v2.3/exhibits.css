@@ -1,4 +1,4 @@
-﻿/* Flat film strip: keep the original offset model and drag targets. */
+/* Flat film strip: keep the original offset model and drag targets. */
 @layer print {
   #journey #demo {
     --cases-max-card-width: min(74vw, 1240px) !important;
@@ -15,7 +15,7 @@
     background:transparent !important;
     animation:none !important;
     outline:none !important;
-    transform:translate(-50%,-50%) translateX(var(--slide-x,0px)) !important;
+    transform:translate(-50%,-50%) translateX(calc(var(--slide-x,0px) + var(--drag-x,0px))) !important;
     filter:none !important;
   }
   #demo #deck .art[data-offset="-1"] { --slide-x: calc(-100% - var(--plate-gap)) }
@@ -145,3 +145,13 @@
   }
 }
 
+
+@layer print {
+  #project-cards .art, #project-cards .art * {cursor:grab!important; -webkit-user-drag:none}
+  #project-cards.is-dragging .art, #project-cards.is-dragging .art * {cursor:grabbing!important;transition:none!important}
+  @media (prefers-reduced-motion:no-preference) {
+    #demo #project-cards:not(.is-dragging) .art {transition:transform .32s cubic-bezier(.2,.75,.25,1),opacity .2s!important}
+  }
+  html,body {scrollbar-width:none!important;scrollbar-gutter:auto!important}
+  html::-webkit-scrollbar,body::-webkit-scrollbar,.progress-track {display:none!important}
+}

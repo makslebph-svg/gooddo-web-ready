@@ -69,16 +69,16 @@
     }
     // A soft luminous scan, strongest on the optical axis.
     const band = ctx.createLinearGradient(0,y-h*.055,0,y+h*.105);
-    band.addColorStop(0,'#30caff00');
-    band.addColorStop(.31,'#65e0ff70');
-    band.addColorStop(.35,'#defffffa');
-    band.addColorStop(.39,'#44dbff9c');
-    band.addColorStop(1,'#1398ef00');
+    band.addColorStop(0,'#91513200');
+    band.addColorStop(.31,'#d69a5570');
+    band.addColorStop(.35,'#fff8defa');
+    band.addColorStop(.39,'#e4ad679c');
+    band.addColorStop(1,'#79422200');
     ctx.globalCompositeOperation = 'lighter';
     ctx.globalAlpha = light*.78;
     ctx.fillStyle = band;
     ctx.fillRect(left,y-h*.055,span,h*.16);
-    halo(width/2,y,span*.45,h*.09,'#74ebff90');
+    halo(width/2,y,span*.45,h*.09,'#f4c78990');
     ctx.restore();
   }
   function sampleMark() {
@@ -92,7 +92,7 @@
         for (let j = -4; j <= 4; j += 2) {
           points.push({
             x: a.x-71+(b.y-a.y)*scale*j, y: a.y-32-(b.x-a.x)*scale*j,
-            gold, start: random()*.21, u: random()-.5, v: random()-.5,
+            tint: gold ? '#f2bf6f' : ['#fffaf0','#ffe7bd','#dba461','#ad7042','#86502f'][points.length % 5], start: random()*.21, u: random()-.5, v: random()-.5,
             drift: random()-.5, size: 1.45+.76*random()
           });
         }
@@ -124,7 +124,7 @@
       const y = (height/2+p.y*unit)*(1-release)+targetY*release+k*(base-height*.5);
       const d = (2.2+(p.size-2.2)*release)*unit*(1-.39*release);
       ctx.globalAlpha = alpha*(1-solid);
-      ctx.fillStyle = p.gold ? '#ffce84' : release>.12 ? '#a9edff' : '#fffaec';
+      ctx.fillStyle = p.tint;
       ctx.fillRect(x-d/2,y-d/2,d,d);
     }
     ctx.restore();
@@ -184,7 +184,7 @@
     ctx.scale(w,h);
     const glow = ctx.createRadialGradient(0,0,0,0,0,1);
     glow.addColorStop(0,color);
-    glow.addColorStop(1,'rgba(12,155,218,0)');
+    glow.addColorStop(1,'rgba(149,87,45,0)');
     ctx.fillStyle = glow;
     ctx.fillRect(-1,-1,2,2);
     ctx.restore();
@@ -216,16 +216,16 @@
     ctx.lineWidth = .008;
     ctx.stroke();
     ctx.globalAlpha = light;
-    halo(0,.01,1,.145,'#06beedbb');
+    halo(0,.01,1,.145,'#c48a50bb');
     for (const k of [.85,.43,.25]) {
       ring(k,k*.095);
       ctx.lineWidth = k*.01;
-      ctx.strokeStyle = '#57f3ff';
+      ctx.strokeStyle = '#f2cb89';
       ctx.stroke();
     }
-    halo(0,.56,.98,.27,'#039dce6b');
-    halo(0,.6,.19,.29,'#00cfffab');
-    halo(0,.54,.045,.17,'#affbffc9');
+    halo(0,.56,.98,.27,'#b66d366b');
+    halo(0,.6,.19,.29,'#e6aa5fab');
+    halo(0,.54,.045,.17,'#fff1c7c9');
     ctx.restore();
   }
   function shafts(t,arrival,phaseTime,fold=0) {
@@ -240,10 +240,10 @@
     const edge = span*(.38+.66*open)*(1-fold);
     const depth = tip-base;
     const beam = ctx.createLinearGradient(0,base,0,tip);
-    beam.addColorStop(0,'#61eeff');
-    beam.addColorStop(.45,'#00b5ecb0');
-    beam.addColorStop(.92,'#11bfff85');
-    beam.addColorStop(1,'#11bfff00');
+    beam.addColorStop(0,'#fff4dd');
+    beam.addColorStop(.45,'#dca45fb0');
+    beam.addColorStop(.92,'#94583185');
+    beam.addColorStop(1,'#94583100');
     ctx.fillStyle = beam;
     for (const ray of rays) {
       const phase = t*ray.rate+ray.phase;
@@ -264,7 +264,7 @@
       ctx.strokeStyle = beam;
       ctx.stroke();
     }
-    ctx.fillStyle = '#5ce6ff';
+    ctx.fillStyle = '#f7cf8e';
     for (const mote of motes) {
       const p = (mote.y+t*mote.speed*4)%1;
       const u = .93*(mote.x-.5)+.032*Math.sin(t*.48+mote.y*82);
@@ -275,8 +275,8 @@
       ctx.fill();
     }
     ctx.globalAlpha = arrival*(.91+.09*Math.sin(t*2.4));
-    halo(aperture,base,radius*.62,radius*.25,'#00cfff99');
-    halo(aperture,base,radius*.49,radius*.08,'#86fbff');
+    halo(aperture,base,radius*.62,radius*.25,'#e6aa5f99');
+    halo(aperture,base,radius*.49,radius*.08,'#ffe2ac');
     halo(aperture,base,radius*.09,radius*.16,'#fff');
     ctx.globalAlpha = 1;
   }

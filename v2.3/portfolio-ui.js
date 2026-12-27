@@ -256,23 +256,50 @@
   // The route's touch handler owns finger gestures so a vertical swipe can change halls.
   window.finishCaseGesture = finishCaseGesture;
   cards.addEventListener('touchstart', () => { suppressClickUntil = 0; }, {passive:true});
-  cards.addEventListener('pointerdown', event => {
-    if (event.pointerType === 'touch' || event.button !== 0 || !event.target.closest('.art') || deck.inert || dialog.open) return;
-    suppressClickUntil = 0;
-    dragStart = {id:event.pointerId, x:event.clientX, y:event.clientY};
-  });
-  window.addEventListener('pointerup', event => {
-    if (event.pointerId !== dragStart?.id) return;
-    const dx = event.clientX - dragStart.x;
-    const dy = event.clientY - dragStart.y;
+  function releaseDrag() {
+    const drag = dragStart;
+    if (!drag) return;
     dragStart = null;
-    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
-      finishCaseGesture(dx < 0 ? 1 : -1);
+    cards.classList.remove('is-dragging');
+    cards.style.removeProperty('--drag-x');
+    if (drag.card.hasPointerCapture(drag.id)) drag.card.releasePointerCapture(drag.id);
+  }
+  cards.addEventListener('dragstart', event => event.preventDefault());
+  cards.addEventListener('pointerdown', event => {
+    const card = event.target.closest('.art');
+    if (!card || event.pointerType === 'touch' || event.button !== 0 || !event.isPrimary || deck.inert || dialog.open) return;
+    releaseDrag();
+    suppressClickUntil = 0;
+    card.setPointerCapture(event.pointerId);
+    dragStart = {card, id:event.pointerId, x:event.clientX, y:event.clientY, width:card.offsetWidth};
+  });
+  cards.addEventListener('pointermove', event => {
+    const drag = dragStart;
+    if (event.pointerId !== drag?.id) return;
+    if (!(event.buttons & 1)) return releaseDrag();
+    const dx = event.clientX - drag.x;
+    if (!drag.moving && Math.abs(dx) < 5) return;
+    drag.moving = true;
+    cards.classList.add('is-dragging');
+    cards.style.setProperty('--drag-x', Math.max(-drag.width, Math.min(drag.width, dx)) + 'px');
+  });
+  cards.addEventListener('pointerup', event => {
+    const drag = dragStart;
+    if (event.pointerId !== drag?.id) return;
+    const dx = event.clientX - drag.x;
+    const dy = event.clientY - drag.y;
+    releaseDrag();
+    if (drag.moving || Math.abs(dx) >= 5) {
+      const commit = Math.abs(dx) >= Math.min(44, drag.width * .12) && Math.abs(dx) > Math.abs(dy);
+      finishCaseGesture(commit ? (dx < 0 ? 1 : -1) : 0);
     }
   });
-  window.addEventListener('pointercancel', event => {
-    if (event.pointerId === dragStart?.id) dragStart = null;
-  });
+  for (const type of ['pointercancel','lostpointercapture']) {
+    cards.addEventListener(type, event => {
+      if (event.pointerId === dragStart?.id) releaseDrag();
+    });
+  }
+  window.addEventListener('blur', releaseDrag);
   cards.addEventListener('keydown', event => {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
     event.preventDefault();
@@ -296,5 +323,5 @@
     cards.setAttribute('aria-label', 'Карусель проектов — '+activeHall.title);
     renderCards();
   };
-  window.leavePortfolio = () => { dragStart = null; };
+  window.leavePortfolio = releaseDrag;
 })();
