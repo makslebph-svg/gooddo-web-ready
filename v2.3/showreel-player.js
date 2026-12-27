@@ -27,25 +27,33 @@
 
   function fitCaseVideo() {
     if (!caseVideo.videoWidth || !caseVideo.videoHeight) return;
-    casePlayer.style.setProperty('--case-ratio', caseVideo.videoWidth / caseVideo.videoHeight);
+    const ratio = caseVideo.videoWidth / caseVideo.videoHeight;
+    const declared = parseFloat(getComputedStyle(casePlayer).getPropertyValue('--case-ratio'));
+    // Rounding the encoded height by a pixel should not resize an open modal.
+    if (Math.abs(caseVideo.videoWidth / declared - caseVideo.videoHeight) < 1) return;
+    casePlayer.style.setProperty('--case-ratio', ratio);
   }
   caseVideo.addEventListener('loadedmetadata', fitCaseVideo);
   caseVideo.addEventListener('resize', fitCaseVideo);
 
-  new ResizeObserver(() => {
-    requestAnimationFrame(() => {
-      const height = caseScreen.clientHeight;
-      if (!height || casePlayer.matches(':fullscreen, .is-fs')) return;
-      const style = getComputedStyle(casePlayer);
-      const ratio = parseFloat(style.getPropertyValue('--case-ratio'));
-      const reserve = casePlayer.classList.contains('controls-below')
-        ? parseFloat(style.getPropertyValue('--case-controls-reserve')) : 0;
-      // Use the available size before reserving space for the toolbar.
-      const frameHeight = Math.min(casePlayer.clientWidth / ratio, height + reserve);
-      casePlayer.classList.toggle('controls-below', frameHeight < 148 || frameHeight * ratio < 232);
-    });
-  }).observe(caseScreen);
-
+  function fitCaseControls() {
+    if (!caseDialog.open || casePlayer.hidden || casePlayer.matches(':fullscreen, .is-fs')) return;
+    const height = caseScreen.clientHeight;
+    if (!height) return;
+    const style = getComputedStyle(casePlayer);
+    const ratio = parseFloat(style.getPropertyValue('--case-ratio'));
+    const reserve = casePlayer.classList.contains('controls-below')
+      ? parseFloat(style.getPropertyValue('--case-controls-reserve')) : 0;
+    const frameHeight = Math.min(casePlayer.clientWidth / ratio, height + reserve);
+    casePlayer.classList.toggle('controls-below', frameHeight < 148 || frameHeight * ratio < 232);
+  }
+  new ResizeObserver(() => requestAnimationFrame(fitCaseControls)).observe(caseScreen);
+  // Apply the new source's layout and transport state before its first paint.
+  // Waiting for resize / pause events would briefly show the previous controls.
+  new MutationObserver(() => {
+    casePlayer.classList.remove('is-playing', 'is-started', 'is-idle', 'is-buffering', 'is-ended');
+    fitCaseControls();
+  }).observe(caseVideo, {attributes:true, attributeFilter:['src']});
   const showreel = mountPlayer(player, reel, 'reel', () => !scene.inert, status, 'Смотреть шоурил');
   const dismiss = document.createElement('button');
   dismiss.type = 'button';

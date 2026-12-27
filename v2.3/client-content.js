@@ -46,13 +46,16 @@
   carousel.addEventListener('pointerup',event=>{if(!drag||event.pointerId!==drag.id)return;const dx=event.clientX-drag.x,dy=event.clientY-drag.y;drag=null;if(Math.abs(dx)>30&&Math.abs(dx)>Math.abs(dy)*1.2){suppressClickUntil=performance.now()+400;select(index+(dx<0?1:-1));}});
   carousel.addEventListener('pointercancel',()=>drag=null);carousel.addEventListener('dragstart',event=>event.preventDefault());
   let visible;
-  window.GooddoClients={render(opacity){
-    const active=opacity>.01;
-    if (active === visible) return;
-    visible = active;
-    if (active) scene.querySelectorAll('img[data-src]').forEach(img=>{
+  function prepareClients() {
+    scene.querySelectorAll('img[data-src]').forEach(img=>{
       img.src = img.dataset.src;
       delete img.dataset.src;
     });
+  }
+  window.GooddoClients={prepare:prepareClients,render(opacity){
+    const active=opacity>.01;
+    if (active === visible) return;
+    visible = active;
+    if (active) prepareClients();
     scene.style.opacity=String(opacity);scene.style.visibility=active?'visible':'hidden';scene.style.pointerEvents=opacity>.95?'auto':'none';scene.inert=opacity<=.95;scene.setAttribute('aria-hidden',String(!active));}};
 })();

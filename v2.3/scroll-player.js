@@ -153,12 +153,18 @@ journey.addEventListener('pointerdown', event => {
   }
 });
 function schedule(){if(!request)request=requestAnimationFrame(render);}
+// Seeking to an exact frame boundary can decode the previous shot after
+// timestamp rounding (especially at the cuts into the reel and the third hall).
+function routeSeekTime(time){
+  const start=Math.round(time/frame)*frame;
+  return Math.max(0,Math.min(start,film.duration-frame)+frame*.35);
+}
 function render(now){
   request=0;
   if(!ready||document.hidden||directMenuFlight&&menuPlayback)return;
   if(film.seeking&&now-lastSeek<450)return;
   // Many displays refresh several times per frame of the 24 fps route.
-  const time=Math.min(Math.round(targetTime/frame)*frame,film.duration-frame);
+  const time=routeSeekTime(targetTime);
   if(Math.abs(film.currentTime-time)>frame*.49){lastSeek=now;film.currentTime=time;}
 }
 const routeScrollableHeight=()=>Math.max(1,journey.offsetHeight-stage.offsetHeight);
@@ -273,7 +279,7 @@ function startMenuPlayback(interval,destinationTime){
 }
 function releaseArrivalFrame(){
   if(directMenuFlight||!menuPlayback)return;
-  if(!menuPlayback.visible||(!film.seeking&&film.readyState>=2&&Math.abs(film.currentTime-targetTime)<.065)){
+  if(!menuPlayback.visible||(!film.seeking&&film.readyState>=2&&Math.abs(film.currentTime-routeSeekTime(targetTime))<frame*.49)){
     clearMenuPlayback();
   }
 }
@@ -285,6 +291,10 @@ function revealArrival(){
 }
 function flyTo(position,options={}){
   if (waitForReel(position, () => flyTo(position,options))) return;
+  const destination = stops.find(s => position >= s.offset && position < s.offset+s.weight);
+  if (destination?.kind === 'hall') window.preparePortfolioHall?.(destination.hall);
+  if (destination?.kind === 'team-hold') window.prepareTeamStill?.(destination.teamIndex);
+  if (destination === clientsHold) window.GooddoClients?.prepare();
   const reverse=options.reverse;
   if(reverse){
     cancelAnimationFrame(flight);
@@ -354,6 +364,12 @@ function flyTo(position,options={}){
         lastVideoTime=video.currentTime;
       }
       if(playback.visible||(!video.paused&&video.readyState>=2&&!video.seeking)){
+        // Give the compositor a paint with the flight layer on top before
+        // seeking the background. Otherwise the destination can flash at takeoff.
+        if(playback.visible&&!playback.landingPrimed&&ready){
+          playback.landingPrimed=true;
+          film.currentTime=routeSeekTime(playback.destinationTime);
+        }
         if(!playback.visible){
           journey.classList.add('is-menu-flying');
           video.classList.add('is-visible');
@@ -361,10 +377,6 @@ function flyTo(position,options={}){
           playback.visible=true;
         }
         p=hall?clamp(video.currentTime/end):clamp((video.currentTime-start)/(end-start));
-        if(!playback.landingPrimed&&ready){
-          playback.landingPrimed=true;
-          film.currentTime=Math.min(playback.destinationTime,film.duration-frame);
-        }
       }else if(!playback.visible&&now-started>(hall?1800:220)){
         clearMenuPlayback();
       }else if(!playback.visible){
@@ -447,6 +459,11 @@ function advanceStage(direction, touch = false){
     if(direction===moving)return;
     const move=menuPlayback?.move;
     if(move && frozenTrack)return;
+    if(move && !menuPlayback.visible){
+      // Reversing before the first frame should leave us at the departure stop.
+      stopFlight();
+      return;
+    }
     if(move && menuPlayback.visible && !reducedMotion.matches){
       // Reverse at the corresponding frame, retaining the last image during decoding.
       const interval=hallInterval(stagePositions[move.j],stagePositions[move.i]);

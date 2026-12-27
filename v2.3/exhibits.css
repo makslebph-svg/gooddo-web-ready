@@ -9,20 +9,28 @@
     --cases-top-edge: calc(var(--route-hud-height, 80px) + 46px) !important;
     --plate-gap: clamp(12px, 2vw, 38px);
   }
-  #demo #deck .art[data-offset]:not([data-offset="hidden"]) {
+  #project-cards {column-gap:var(--plate-gap)}
+  #demo #deck .art[data-offset] {
     display:block !important;
     max-width:none !important;
     background:transparent !important;
     animation:none !important;
     outline:none !important;
-    transform:translate(-50%,-50%) translateX(calc(var(--slide-x,0px) + var(--drag-x,0px))) !important;
+    transform:translate3d(calc(-50% + var(--slot) * (100% + var(--plate-gap))),-50%,0) !important;
+    transition:none !important;
+    opacity:clamp(0,calc((2 - var(--distance)) * 3),1) !important;
     filter:none !important;
   }
-  #demo #deck .art[data-offset="-1"] { --slide-x: calc(-100% - var(--plate-gap)) }
-  #demo #deck .art[data-offset="1"] { --slide-x: calc(100% + var(--plate-gap)) }
+
   #demo #deck .art[data-offset]:focus-visible { outline:2px solid var(--paper) !important }
-  #demo .art:not([data-offset="0"]) .card-caption { visibility:hidden !important }
-  #demo .art:not([data-offset="0"]) :is(img,.case-card-cover) { opacity:.47 !important }
+  #demo #deck .art[data-offset] .card-caption {
+    opacity:clamp(0,calc(1 - 2 * var(--distance)),1) !important;
+    transition:none !important;
+  }
+  #demo #deck .art[data-offset] :is(img,.case-card-cover) {
+    opacity:clamp(.47,calc(1 - .53 * var(--distance)),1) !important;
+    transition:none !important;
+  }
   #demo #deck .art .card-caption {
     text-align:left !important;
     padding: 12px 208px 12px 0 !important;
@@ -79,6 +87,7 @@
     padding:0 !important;
     transform:none !important;
     align-self:center !important;
+    gap:clamp(6px,1.1svh,10px) !important;
     text-shadow:none !important;
     background:none !important;
     color:var(--paper) !important;
@@ -149,9 +158,10 @@
 @layer print {
   #project-cards .art, #project-cards .art * {cursor:grab!important; -webkit-user-drag:none}
   #project-cards.is-dragging .art, #project-cards.is-dragging .art * {cursor:grabbing!important;transition:none!important}
-  @media (prefers-reduced-motion:no-preference) {
-    #demo #project-cards:not(.is-dragging) .art {transition:transform .32s cubic-bezier(.2,.75,.25,1),opacity .2s!important}
-  }
+  /* The inactive quotes still occupy their grid cell. Do not animate from
+     the old three-card layout's partially transparent side states. */
+  #clients-scene .client-review[data-position] {transition:none!important}
+  #clients-scene .client-review[data-position="current"] {opacity:1!important}
   html,body {scrollbar-width:none!important;scrollbar-gutter:auto!important}
   html::-webkit-scrollbar,body::-webkit-scrollbar,.progress-track {display:none!important}
 }

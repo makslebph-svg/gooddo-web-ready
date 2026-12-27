@@ -18,7 +18,40 @@
   let dragStart = null, suppressClickUntil = 0, lastWheelAt = 0;
   let flight;
 
-  function showCarousel() {
+  // Keep one continuous belt position, even if a drag interrupts an arrow click.
+  // Recycle a tile only on the far side of the strip, never across its centre.
+  let position = 0, frame = 0;
+  function placeStrip(value) {
+    position = value;
+    const n = works.length;
+    for (let i = 0; i < n; i++) {
+      const slot = i - value - n * Math.round((i - value) / n);
+      const style = cards.children[i].style;
+      style.setProperty('--slot', slot);
+      style.setProperty('--distance', Math.abs(slot));
+    }
+  }
+
+  function settleStrip(animate) {
+    cancelAnimationFrame(frame);
+    const from = position;
+    const delta = centered - from - works.length * Math.round((centered - from) / works.length);
+    if (!animate || reduced.matches || Math.abs(delta) < .001) {
+      placeStrip(centered);
+      return;
+    }
+    const start = performance.now();
+    const duration = Math.min(360, 170 + 160 * Math.abs(delta));
+    function slide(now) {
+      const t = Math.max(0, Math.min(1, (now - start) / duration));
+      if (t === 1) return placeStrip(centered);
+      placeStrip(from + delta * (1 - (1-t)**3));
+      frame = requestAnimationFrame(slide);
+    }
+    frame = requestAnimationFrame(slide);
+  }
+
+  function showCarousel(animate = false) {
     [...cards.children].forEach((button, index) => {
       const distance = (index - centered + works.length) % works.length;
       const offset = distance === 0 ? 0 : distance === 1 ? 1 : distance === works.length - 1 ? -1 : 'hidden';
@@ -28,13 +61,14 @@
       button.setAttribute('aria-label', (offset === 0 ? 'Смотреть проект ' : 'Выбрать проект ') + works[index].name);
       button.setAttribute('aria-current', offset === 0 ? 'true' : 'false');
     });
+    settleStrip(animate);
     count.textContent = `${String(centered + 1).padStart(2,'0')} / ${String(works.length).padStart(2,'0')}`;
     progress.style.transform = `scaleX(${(centered + 1) / works.length})`;
   }
 
   function selectCard(index) {
     centered = index;
-    showCarousel();
+    showCarousel(true);
     history.replaceState({card: works[index].id}, '', '#cases/' + activeHall.id);
   }
 
@@ -45,6 +79,23 @@
     status.textContent = 'Выбран проект ' + works[centered].name;
   }
 
+  // Decode the destination during the flight. Reuse the actual image elements
+  // on arrival instead of painting the room first and loading covers afterwards.
+  const pendingCovers = new Map();
+  window.preparePortfolioHall = index => {
+    const hall = window.GOODDO_HALLS[index];
+    pendingCovers.clear();
+    for (const work of window.GOODDO_CASES[hall.collection]) {
+      const {poster} = artworkFor(work);
+      if (!poster) continue;
+      const image = new Image();
+      image.decoding = 'async';
+      image.src = poster;
+      image.decode?.().catch(() => {});
+      pendingCovers.set(poster, image);
+    }
+  };
+
   function renderCards() {
   cards.replaceChildren();
   works.forEach((work, i) => {
@@ -53,9 +104,9 @@
     button.className = 'art';
     button.tabIndex = 0;
     const artwork = artworkFor(work);
-    const image = artwork.poster ? document.createElement('img') : document.createElement('span');
+    const image = artwork.poster ? pendingCovers.get(artwork.poster) || new Image() : document.createElement('span');
     if (artwork.poster) {
-      image.src = artwork.poster;
+      if (!image.getAttribute('src')) image.src = artwork.poster;
       image.alt = '';
       image.decoding = 'async';
     } else {
@@ -84,6 +135,7 @@
     };
     cards.append(button);
   });
+  pendingCovers.clear();
   showCarousel();
   }
 
@@ -168,6 +220,7 @@
   function openProject(index, restoring = false) {
     if (deck.inert || closing || dialog.open) return;
     const from = cards.children[index].getBoundingClientRect();
+    settleStrip(false);
     setProject(index);
     if (!restoring) {
       history.replaceState({card: works[selected].id}, '', '#cases/' + activeHall.id);
@@ -190,9 +243,11 @@
     closing = true;
     dialog.classList.add('closing');
     window.gooddoCasePlayer.stop();
+    const current = getComputedStyle(media);
+    const startFrame = {transform:current.transform, opacity:current.opacity};
     flight?.cancel();
     if (!reduced.matches) {
-      flight = media.animate([{transform:'none',opacity:1},{transform:flightTransform(cards.children[selected].getBoundingClientRect()),opacity:0}],{duration:380,easing:'cubic-bezier(.4,0,.7,1)',fill:'forwards'});
+      flight = media.animate([startFrame,{transform:flightTransform(cards.children[selected].getBoundingClientRect()),opacity:0}],{duration:380,easing:'cubic-bezier(.4,0,.7,1)',fill:'forwards'});
       await flight.finished.catch(() => {});
     }
     if (!closing) return;
@@ -215,6 +270,7 @@
     if (dialog.open) {
       closing = false;
       dialog.close();
+      return;
     }
     const saved = works.findIndex(work => work.id === card);
     if (saved >= 0 && !deck.inert) {
@@ -261,7 +317,7 @@
     if (!drag) return;
     dragStart = null;
     cards.classList.remove('is-dragging');
-    cards.style.removeProperty('--drag-x');
+    if (drag.moving) settleStrip(true);
     if (drag.card.hasPointerCapture(drag.id)) drag.card.releasePointerCapture(drag.id);
   }
   cards.addEventListener('dragstart', event => event.preventDefault());
@@ -279,9 +335,14 @@
     if (!(event.buttons & 1)) return releaseDrag();
     const dx = event.clientX - drag.x;
     if (!drag.moving && Math.abs(dx) < 5) return;
-    drag.moving = true;
+    if (!drag.moving) {
+      cancelAnimationFrame(frame);
+      drag.origin = position;
+      drag.pitch = drag.card.getBoundingClientRect().width + parseFloat(getComputedStyle(cards).columnGap);
+      drag.moving = true;
+    }
     cards.classList.add('is-dragging');
-    cards.style.setProperty('--drag-x', Math.max(-drag.width, Math.min(drag.width, dx)) + 'px');
+    placeStrip(drag.origin - Math.max(-1, Math.min(1, dx / drag.pitch)));
   });
   cards.addEventListener('pointerup', event => {
     const drag = dragStart;
@@ -308,6 +369,8 @@
   function switchProject(direction) {
     if (closing) return;
     setProject(selected + direction);
+    centered = selected;
+    showCarousel();
     history.replaceState(history.state, '', projectHash());
     dialog.scrollTop = 0;
 
@@ -323,5 +386,9 @@
     cards.setAttribute('aria-label', 'Карусель проектов — '+activeHall.title);
     renderCards();
   };
-  window.leavePortfolio = releaseDrag;
+  window.leavePortfolio = () => {
+    releaseDrag();
+    cancelAnimationFrame(frame);
+    if (cards.childElementCount) placeStrip(centered);
+  };
 })();

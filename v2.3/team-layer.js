@@ -34,6 +34,7 @@
       image.src = url;
     }).catch(() => { image.src = src; });
   }
+  window.prepareTeamStill = prepareStill;
   const clamp=p=>Math.max(0,Math.min(1,p));
   const captions=config.people.map(person=>{
     const article=document.createElement('article');
