@@ -22,7 +22,7 @@
   #journey #demo {
     --cases-max-card-width: min(74vw, 1240px) !important;
     --cases-cover-ratio: 1.9 !important;
-    --cases-caption-height: 86px !important;
+    --cases-caption-height: clamp(96px, 6.3vw, 110px) !important;
     --cases-heading-reserve: 68px !important;
     --cases-controls-height: 12px !important;
     --cases-top-edge: calc(var(--route-hud-height, 80px) + 46px) !important;
@@ -52,14 +52,21 @@
   }
   #demo #deck .art .card-caption {
     text-align:left !important;
-    padding: 12px 208px 12px 0 !important;
+    padding: 12px 180px 0 0 !important;
     background:transparent !important;
-    grid-template: "title" auto "format" auto / minmax(0,1fr) !important;
+    grid-template: "title" max-content "format" max-content / minmax(0,1fr) !important;
     align-content:start !important;
-    gap:5px !important;
+    gap:8px !important;
+  }
+  /* The title and format share a fixed reserve across the hall, but neither row may shrink. */
+  #demo .art .card-caption :is(.card-title,.card-index) {
+    display:block !important;
+    overflow:visible !important;
+    overflow-wrap:anywhere;
+    text-wrap:pretty;
   }
   #demo .art .card-caption .card-title {
-    font:550 clamp(16px,1.3vw,23px)/1.2 Montserrat,sans-serif !important;
+    font:550 clamp(16px,min(1.3vw,2.4svh),23px)/1.25 Montserrat,sans-serif !important;
     text-transform:none !important;
     letter-spacing:0 !important;
   }
@@ -128,7 +135,7 @@
   @media(max-width:960px), (max-height:550px) {
     #journey #demo {
       --cases-max-card-width: min(83vw,720px) !important;
-      --cases-caption-height: 86px !important;
+      --cases-caption-height: 108px !important;
       --cases-controls-height: 52px !important;
       --cases-heading-reserve: 56px !important;
       --cases-top-edge: calc(var(--route-hud-height,64px) + var(--categories-height,50px)) !important;
@@ -145,16 +152,27 @@
     #clients-scene .review-copy blockquote {font-size:clamp(16px, min(4.8vw,2.8svh),22px) !important}
     #clients-scene .review-author > div > span {font-size:13px !important}
   }
+  @media(max-width:530px) {
+    #journey #demo {
+      --cases-caption-height:112px !important;
+      --cases-cover-ratio:1.95 !important;
+      --cases-bottom-edge:calc(64px + env(safe-area-inset-bottom)) !important;
+    }
+    #demo .art .card-caption .card-title {font-size:15px !important}
+  }
+  @media(min-width:961px) and (max-height:690px) {
+    #journey #demo {--cases-caption-height:112px !important;--cases-cover-ratio:2.35 !important}
+  }
   @media(max-height:550px){
     #journey #demo {
       --cases-heading-reserve: 38px !important;
       --cases-bottom-edge: 33px !important;
-      --cases-caption-height: 50px !important;
+      --cases-caption-height: 76px !important;
       --cases-cover-ratio:2.4 !important;
       --cases-controls-height: 0px !important;
     }
-    #demo .carousel-meta {top:calc(var(--case-card-center) + var(--case-card-height)/2 - 50px) !important;justify-items:end !important;right:2vw !important}
-    #demo #deck .art .card-caption {padding:4px 0 !important;gap:2px !important}
+    #demo .carousel-meta {top:calc(var(--case-card-center) + var(--case-card-height)/2 - 76px) !important;justify-items:end !important;right:2vw !important}
+    #demo #deck .art .card-caption {padding:6px 0 0 !important;gap:6px !important}
     #demo .art .card-caption .card-title {font-size:14px !important}
     #demo #hint {font-size:11px !important}
     #clients-scene .clients-content {gap:3px !important}
@@ -164,20 +182,48 @@
 }
 @layer print {
   /* Very short screens put the project name and controls beside the still. */
-  @media(max-width:960px) and (max-height:360px) and (orientation:landscape) {
+  @media(max-width:960px) and (max-height:550px) and (orientation:landscape) {
     #journey #demo {
       --cases-landscape-card-height:calc(var(--cases-available-height) - var(--cases-heading-reserve))!important;
     }
-    #demo #deck {--case-card-width:min(84vw,570px)!important}
+    #demo #deck {--case-card-width:min(88vw,740px)!important}
     #demo #deck .art[data-offset] {
       display:grid!important;
-      grid-template-columns:42% minmax(0,1fr)!important;
+      height:var(--case-card-height)!important;
+      grid-template-columns:43% minmax(0,1fr)!important;
       grid-template-rows:100%;
       gap:12px;
     }
     #demo #deck .art .card-caption {padding:2px 0 44px!important}
-    #demo #deck .art .card-arrow {bottom:8px!important;right:calc(58% + 8px)!important}
+    #demo #deck .art .card-arrow {bottom:8px!important;right:calc(57% + 8px)!important}
     #demo .carousel-meta {right:calc((100% - var(--case-card-width))/2)!important;top:calc(var(--case-card-center) + var(--case-card-height)/2 - 44px)!important}
+  }
+  @media(min-width:470px) and (max-width:530px) and (max-height:550px) and (orientation:landscape) {
+    #journey #cases-subnav:not([hidden]) {
+      grid-template-columns:1.2fr 1.2fr 1.1fr 1fr!important;
+      left:1vw!important;right:1vw!important;
+    }
+    #journey #cases-subnav button {padding-inline:0!important}
+    #journey #demo {--categories-height:50px}
+  }
+  @media(max-width:530px) and (max-height:550px) and (orientation:landscape) {
+    #journey #demo {--cases-bottom-edge:48px!important;--cases-heading-reserve:31px!important}
+    #demo #deck {--case-card-width:94vw!important}
+    #demo #deck .art[data-offset] {grid-template-columns:39% minmax(0,1fr)!important}
+    #demo #deck .art .card-caption {padding:0!important}
+    #demo #deck .art .card-arrow {right:calc(61% + 6px)!important;bottom:48px!important}
+    #demo .carousel-meta {right:60vw!important;top:calc(var(--case-card-center) + var(--case-card-height)/2 - 44px)!important}
+    #demo #deck .art > img {height:calc(100% - 44px)!important}
+  }
+  @media(max-height:550px) and (orientation:portrait) {
+    #journey #demo {--cases-caption-height:108px!important;--cases-controls-height:48px!important;--cases-bottom-edge:52px!important}
+    #demo .carousel-meta {top:calc(var(--case-card-center) + var(--case-card-height)/2)!important;justify-items:center!important}
+  }
+  @media(max-width:960px) and (max-height:550px) and (orientation:landscape) {
+    #project-cards .tile-film {inset:0 57% 0 0}
+  }
+  @media(max-width:530px) and (max-height:550px) and (orientation:landscape) {
+    #project-cards .tile-film {inset:0 61% 44px 0}
   }
   #demo #deck .art > img {object-fit:cover !important}
   #demo #deck .art .card-arrow {grid-area:auto !important;left:auto !important}
