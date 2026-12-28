@@ -1,0 +1,59 @@
+.single-cover {position:relative;line-height:0;overflow:hidden;border-radius:14px}
+.single-cover, .gd-screen {container-type:inline-size}
+.cover-title {
+  position:absolute; inset:0; z-index:2; pointer-events:none;
+  color:#fffbef; text-transform:uppercase; text-align:left;
+  background:linear-gradient(25deg,#060b12e8,transparent 55%);
+  display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-end;
+  padding:0 5cqw 4.5cqw;
+}
+.cover-title[hidden], .has-played .cover-title {display:none}
+.cover-title::before {content:"";width:6.6cqw;height:max(1px,.36cqw);background:#edc786;margin-bottom:1.3cqw}
+.cover-title span {font:500 2.75cqw/1.18 Montserrat,sans-serif;letter-spacing:.16em}
+.cover-title strong {font:700 9.6cqw/1 'Bebas Neue',sans-serif;margin-top:.75cqw;letter-spacing:.005em}
+.cover-title.long-title strong {font-size:7.6cqw}
+.single-cover .cover-title {padding-bottom:max(50px,6cqw)}
+:is(#glass-shell,#case-player):not(.has-played) .gd-shade {opacity:0}
+:is(#glass-shell,#case-player):not(.has-played) .gd-bigplay {
+  width:clamp(44px,9cqw,80px);height:clamp(44px,9cqw,80px);
+  background:#08121d69;border:1.5px solid #fffaf0;box-shadow:none;
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+}
+:is(#glass-shell,#case-player):not(.has-played) .gd-bigplay:hover {background:#071321ad}
+@container (max-width:400px) {
+  .cover-title span {font-size:3.1cqw;letter-spacing:.11em}
+}
+@container (max-width:260px) {
+  .cover-title strong {font-size:12cqw}
+  .cover-title span {font-size:4cqw}
+}
+#glass-scene.projecting .showreel-heading {opacity:0;transition:none}
+#project .project-player:not(:fullscreen,.is-fs,.has-played) .gd-bigplay {top:50%}
+#case-player .gd-screen {container-type:size}
+@container (aspect-ratio > 3/1) {
+  .cover-title {padding:0 3cqw 2cqw}
+  .cover-title::before {margin-bottom:.7cqw}
+  .cover-title strong {font-size:6.5cqw}
+  .cover-title span {font-size:2cqw}
+}
+@container (aspect-ratio < 1) {
+  .cover-title {padding:0 7cqw 10cqw;background:linear-gradient(0deg,#060b12ec,transparent 50%)}
+  .cover-title::before {width:16cqw;margin-bottom:3cqw}
+  .cover-title span {font-size:7.2cqw;letter-spacing:.09em}
+  .cover-title strong {font-size:18cqw}
+}
+@container (aspect-ratio > 3/1) and (width < 500px) {
+  .cover-title span {font-size:2.8cqw}
+}
+.single-cover video {display:block;height:auto}
+.single-cover .cover-title {padding-bottom:4cqw}
+.single-play {
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:clamp(40px,9cqw,80px);aspect-ratio:1;border:1.5px solid #fffaf0;
+  border-radius:50%;background:#08121d78;cursor:pointer;z-index:3;
+}
+.single-play::after {
+  content:"";position:absolute;inset:34% 32% 34% 40%;
+  background:#fffaf0;clip-path:polygon(0 0,100% 50%,0 100%);
+}
+.single-play:hover {background:#071321ad}

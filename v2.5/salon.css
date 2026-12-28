@@ -1,0 +1,77 @@
+@layer print {
+ #journey {--brass:#edc68c}
+ #journey #chapters button[aria-current=step],#journey #cases-subnav button[aria-current] {
+   color:var(--brass)!important;
+   text-decoration:none!important
+ }
+ #journey #cases-subnav button[aria-current] {text-decoration:underline!important;text-decoration-thickness:1px!important}
+ @media(min-width:961px){
+   #journey .route-hud #chapters {
+     position:relative; isolation:isolate;
+     justify-self:center!important; width:max-content!important;
+     gap:clamp(12px,1.42vw,26px)!important;
+     padding:2px clamp(15px,1.7vw,30px)!important;
+     border-radius:100px!important;
+     background:rgba(23,22,21,.62)!important;
+     -webkit-backdrop-filter:blur(18px) saturate(135%)!important;
+     backdrop-filter:blur(18px) saturate(135%)!important;
+     box-shadow:inset 0 0 0 1px #fff2,inset 0 1px #ffe6bd18!important
+   }
+   #journey #chapters::before {
+     content:""; position:absolute; bottom:0; left:0;
+     width:var(--cue-width,0px); height:2px;
+     transform:translateX(var(--cue-x,0px));
+     pointer-events:none; border-radius:2px;
+     background:var(--brass); box-shadow:0 -4px 16px #f1b35377;
+   }
+   #journey #chapters:not(:has([aria-current=step]))::before{opacity:0}
+   @media(prefers-reduced-motion:no-preference){
+    #journey #chapters::before{transition:transform .42s cubic-bezier(.21,.7,.24,1),width .36s,opacity .2s}
+   }
+ }
+ @media(max-width:960px){
+   #journey .route-hud.expanded #chapters {
+     background:#141514ef!important;
+     backdrop-filter:blur(18px)!important;
+     border-bottom:1px solid #edc68c52!important
+   }
+ }
+ #journey .route-contact svg, #journey #hero-scroll span {color:var(--brass)!important}
+ #journey :is(#carousel-count,.review-counter), #project #project-count,.gd-time {
+   font-family:Consolas,'Courier New',monospace!important;
+   font-variant-numeric:tabular-nums;letter-spacing:.055em!important
+ }
+ #journey #hero-copy h1 {letter-spacing:-.014em!important;line-height:.96!important}
+ @media(min-width:961px) and (min-height:481px) {
+   #journey #hero-copy h1{font-size:min(6.67vw,13svh)!important}
+ }
+ @media(max-width:960px) and (orientation:portrait){
+   #journey #hero-copy h1{font-size:min(9.35vw,8svh)!important}
+ }
+ #journey #hero-showreel svg{color:#ffda9d!important}
+ #journey #story-titles .studio-summary-heading {display:flex!important;align-items:center;gap:20px}
+ #journey #story-titles .studio-summary-heading::after{
+   content:'';height:1px;width:clamp(56px,8vw,128px);background:var(--brass)
+ }
+ #journey #story-titles .studio-metric {color:var(--brass)!important;letter-spacing:-.012em!important}
+ #journey #story-titles .story-title {border-color:#fff4!important}
+ #journey #story-titles .studio-trust {max-width:51ch!important;text-wrap:balance}
+ @media(min-width:961px) and (min-height:601px){
+   #journey #story-titles .studio-summary {max-width:min(80vw,1180px)!important}
+   #journey #story-titles .studio-facts-grid {display:grid!important;grid-template-columns:1fr 1.13fr 1.2fr;gap:3vw!important}
+   #journey #story-titles .story-title {display:flex!important;flex-direction:column;align-items:start!important;gap:14px!important;padding:3svh 0!important}
+   #journey #story-titles .studio-metric {font-size:min(9vw,15svh)!important;line-height:1!important}
+   #journey #story-titles .story-title p {font-size:clamp(16px,1.45vw,24px)!important;max-width:21ch!important;text-wrap:balance}
+   #journey #story-titles .studio-trust {margin-top:4svh!important}
+   #clients-scene .client-review[data-position=current] .review-author{position:relative}
+   #clients-scene .client-review[data-position=current] .review-author .review-quote{
+     display:block!important;position:absolute!important;inset:0 0 auto auto!important;color:var(--brass)!important;
+     font:normal 76px/1 Georgia,serif!important;opacity:.85;pointer-events:none
+   }
+ }
+ #journey #team-room .team-caption h2::before {
+   content:'';display:block;width:54px;height:2px;background:var(--brass);margin-bottom:12px
+ }
+ :is(#project-source,.t-submit):hover{background:#edc68c!important}
+ .gd-player .gd-fill {background:#edc68c!important}
+}
