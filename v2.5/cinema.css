@@ -159,7 +159,11 @@
 #glass-scene.projecting #glass-shell:not(:fullscreen,.is-fs) {
   clip-path: inset(-62px round 16px);
   opacity: 1;
-  transition: opacity .26s var(--picture-delay, 0s) ease-out, box-shadow .5s;
+  transition: none;
+}
+#glass-scene.projecting.forming #glass-shell:not(:fullscreen,.is-fs) {
+  opacity: 0;
+  pointer-events: none;
 }
 #glass-scene.projecting #glass-shell.is-playing:not(:fullscreen,.is-fs) { box-shadow: 0 12px 44px #070b1655; }
 @media(max-height:430px) {

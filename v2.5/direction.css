@@ -117,7 +117,11 @@
 #team-room .team-caption p{margin:8px 0!important;font:500 clamp(14px,1.15vw,20px)/1.45 Montserrat,sans-serif!important}
 #team-room:after{content:'';position:absolute;inset:60% 0 0;background:linear-gradient(transparent,#080704d9);pointer-events:none;z-index:2}
 #team-room .team-caption{z-index:4!important}
-#glass-scene #glass-shell:not(.is-fs,:fullscreen){width:min(63vw,1050px,calc((100svh - 210px)*1.77))!important}
+#glass-scene #glass-shell:not(.is-fs,:fullscreen){
+  --reel-span:min(72vw,1120px,88dvh,calc((64dvh - var(--route-hud-height,80px) - 10px)*1.77778));
+  width:var(--reel-span)!important;
+  top:calc(64% - var(--reel-span)*.28125)!important;
+}
 #journey .studio-summary{position:relative;isolation:isolate;max-width:min(1080px,90vw)!important}
 #journey .studio-summary .studio-facts-grid{display:flex!important;flex-direction:column!important;gap:0!important}
 #journey .studio-summary .story-title{display:grid!important;grid-template-columns:1fr 2fr!important;align-items:center!important;text-align:left!important;width:100%!important;border-bottom:1px solid #fff6!important;padding:1.6svh 0!important}
@@ -131,7 +135,11 @@
 #project :is(#project-desc,#project-story p){font:450 clamp(15px,1.08vw,19px)/1.5 Montserrat,sans-serif!important}
 @media(max-width:960px){
 #journey .route-hud a.route-contact{font-size:clamp(11px,3vw,14px)!important}
-#glass-scene #glass-shell:not(.is-fs,:fullscreen){width:min(92vw, calc((100svh - 155px)*1.77))!important}
+#glass-scene #glass-shell:not(.is-fs,:fullscreen){
+  --reel-span:min(92vw,82dvh,calc((65dvh - var(--route-hud-height,68px) - 8px)*1.77778));
+  width:var(--reel-span)!important;
+  top:min(46%,calc(65% - var(--reel-span)*.28125))!important;
+}
 }
 @media(max-width:760px) and (orientation:portrait){
 #journey .studio-summary .studio-metric{font-size:10vw!important}
@@ -142,4 +150,18 @@
 @media(max-height:480px) and (orientation:landscape){#journey .studio-summary .studio-metric{font-size:28px!important}}
 #journey #story-titles{background:linear-gradient(90deg,#0c0b09a1,#0c0b0944)!important}
 @media(min-width:961px) and (max-width:1150px){#journey .route-nav button{font-size:12px!important}#journey .route-hud{padding-inline:2vw!important}}
+}
+@layer print {
+  /* The canvas and poster must have the same exposure at handoff. */
+  #journey #glass-scene .projection {opacity:1!important}
+  #glass-shell #reel-play {
+    background:#1c100bb5!important;
+    border:1px solid #fff1d6c9!important;
+    border-radius:50%!important;
+    transition:background .2s ease,opacity .22s ease!important
+  }
+  #glass-shell #reel-play:hover {background:#25160eeb!important}
+  #glass-shell #reel-play :is(svg,path) {color:#fff5e3!important;fill:currentColor!important}
+  #glass-scene.forming #reel-play {opacity:0!important}
+  @media(prefers-reduced-motion:reduce){#glass-shell #reel-play {transition:none!important}}
 }
